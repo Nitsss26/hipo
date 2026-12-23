@@ -1,0 +1,21 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/applications/[id]/status/route": "/api/applications/[id]/status",
+  "/api/applications/[id]/tpo-remove/route": "/api/applications/[id]/tpo-remove",
+  "/api/applications/route": "/api/applications",
+  "/api/audit/route": "/api/audit",
+  "/api/auth/login/route": "/api/auth/login",
+  "/api/batches/route": "/api/batches",
+  "/api/bootstrap/route": "/api/bootstrap",
+  "/api/colleges/route": "/api/colleges",
+  "/api/drives/[id]/verification/route": "/api/drives/[id]/verification",
+  "/api/drives/[id]/visibility/route": "/api/drives/[id]/visibility",
+  "/api/drives/route": "/api/drives",
+  "/api/health/route": "/api/health",
+  "/api/reset/route": "/api/reset",
+  "/api/students/route": "/api/students",
+  "/api/tests/route": "/api/tests",
+  "/api/tpo-profile/route": "/api/tpo-profile",
+  "/page": "/"
+}

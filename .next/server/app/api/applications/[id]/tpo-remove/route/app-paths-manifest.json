@@ -1,0 +1,3 @@
+{
+  "/api/applications/[id]/tpo-remove/route": "app/api/applications/[id]/tpo-remove/route.js"
+}

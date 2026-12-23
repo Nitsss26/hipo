@@ -1,0 +1,21 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/applications/[id]/status/route": "app/api/applications/[id]/status/route.js",
+  "/api/applications/[id]/tpo-remove/route": "app/api/applications/[id]/tpo-remove/route.js",
+  "/api/applications/route": "app/api/applications/route.js",
+  "/api/audit/route": "app/api/audit/route.js",
+  "/api/auth/login/route": "app/api/auth/login/route.js",
+  "/api/batches/route": "app/api/batches/route.js",
+  "/api/bootstrap/route": "app/api/bootstrap/route.js",
+  "/api/colleges/route": "app/api/colleges/route.js",
+  "/api/drives/[id]/verification/route": "app/api/drives/[id]/verification/route.js",
+  "/api/drives/[id]/visibility/route": "app/api/drives/[id]/visibility/route.js",
+  "/api/drives/route": "app/api/drives/route.js",
+  "/api/health/route": "app/api/health/route.js",
+  "/api/reset/route": "app/api/reset/route.js",
+  "/api/students/route": "app/api/students/route.js",
+  "/api/tests/route": "app/api/tests/route.js",
+  "/api/tpo-profile/route": "app/api/tpo-profile/route.js",
+  "/page": "app/page.js"
+}

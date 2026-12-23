@@ -1,0 +1,15 @@
+{
+  "app": {
+    "[project]/src/app/_not-found/page": [
+      "static/media/d90dd95b053d9495-s.p.3r2y_bth_sjsm.woff2",
+      "static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2"
+    ],
+    "[project]/src/app/page": [
+      "static/media/d90dd95b053d9495-s.p.3r2y_bth_sjsm.woff2",
+      "static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}
