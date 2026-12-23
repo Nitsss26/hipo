@@ -96,6 +96,22 @@ export function canViewCompanyPoC(role: Role): boolean {
   return role === 'admin';
 }
 
+export function canViewFullCorporateDetails(
+  drive: CompanyDrive,
+  role: Role,
+  subRole?: string
+): boolean {
+  if (role === 'admin' || role === 'company') return true;
+  if (role === 'student') return false;
+  if (drive.maskLevel < 3) return false;
+  if (role === 'tpo') return drive.isDisplayedToTpo;
+  if (role === 'manager') {
+    const isOm = subRole === 'OM' || subRole === 'Operation Manager';
+    return isOm ? drive.visibleToOm === true : drive.visibleToManager === true;
+  }
+  return false;
+}
+
 export function getDisplayCompanyName(
   drive: CompanyDrive,
   role: Role,

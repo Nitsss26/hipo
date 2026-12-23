@@ -18,6 +18,7 @@ export interface RolePermissions {
   canAddStudents: boolean;
   canRemoveStudents: boolean;
   canVerifyBacklogs: boolean;
+  canRequestUnmask: boolean;
   canViewUnmaskedCompanies: boolean;
   canExportReports: boolean;
 }
@@ -187,7 +188,8 @@ export interface ScreeningTest {
   scheduledTime?: string;
   isProctored?: boolean;
   proctoringMode?: string;
-  /** Anti-leak: only Admin or Recruiter can reveal questions/answers to HoI/OM/TPO or post-test */
+  /** Anti-leak: only Admin or Recruiter can reveal scores/answers to TPO/students */
+  scoresPublished?: boolean;
   answersVisibleToStaff?: boolean;
   answersVisibleAfterTest?: boolean;
   questions: ScreeningQuestion[];
@@ -245,6 +247,10 @@ export interface StudentApplication {
   registeredAt: string;
   screeningScore?: number;
   tabWarnings?: number;
+  voiceWarnings?: number;
+  fullscreenWarnings?: number;
+  proctoringViolations?: number;
+  violationLogs?: string[];
   removedByTpo?: TpoRemovalRecord;
 }
 

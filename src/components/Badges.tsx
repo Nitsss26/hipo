@@ -16,16 +16,15 @@ export const GogLogo: React.FC<{ className?: string }> = ({ className = 'h-8 w-a
 export const HipoBrandLockup: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   if (compact) {
     return (
-      <div className="flex flex-col gap-2 w-full">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[22px] font-extrabold tracking-tight leading-none bg-gradient-to-r from-slate-900 via-emerald-700 to-teal-600 dark:from-white dark:via-emerald-300 dark:to-teal-300 bg-clip-text text-transparent">
-            HIPO
-          </span>
-          <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 tracking-wide">
-            Placement Suite
-          </span>
+      <div className="flex flex-col items-center text-center gap-3 w-full">
+        <div className="w-full flex justify-center">
+          <img
+            src="/HIPO_LOGO.png"
+            alt="HIPO — Hackathons | Internships | Placements"
+            className="h-14 w-auto max-w-full object-contain mx-auto rounded-lg dark:bg-white dark:px-2.5 dark:py-1"
+          />
         </div>
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50/90 dark:bg-[#131823] border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+        <div className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50/90 dark:bg-[#131823] border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <span className="text-[10px] font-medium text-slate-400 dark:text-slate-400 uppercase tracking-wider shrink-0">
             powered by
           </span>
@@ -37,10 +36,12 @@ export const HipoBrandLockup: React.FC<{ compact?: boolean }> = ({ compact = fal
 
   return (
     <div className="flex items-center gap-3.5">
-      <span className="text-2xl font-extrabold tracking-tight leading-none bg-gradient-to-r from-slate-900 via-emerald-700 to-teal-600 dark:from-white dark:via-emerald-300 dark:to-teal-300 bg-clip-text text-transparent">
-        HIPO
-      </span>
-      <div className="h-5 w-px bg-slate-200 dark:bg-slate-800" />
+      <img
+        src="/HIPO_LOGO.png"
+        alt="HIPO — Hackathons | Internships | Placements"
+        className="h-11 w-auto object-contain rounded-lg dark:bg-white dark:px-2 dark:py-1"
+      />
+      <div className="h-6 w-px bg-slate-200 dark:bg-slate-800" />
       <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-50/90 dark:bg-[#131823] border border-slate-200/80 dark:border-slate-800 shadow-2xs">
         <span className="text-[10px] font-medium text-slate-400 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">
           powered by

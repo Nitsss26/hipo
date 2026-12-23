@@ -13,9 +13,12 @@
   "/api/drives/[id]/visibility/route": "app/api/drives/[id]/visibility/route.js",
   "/api/drives/route": "app/api/drives/route.js",
   "/api/health/route": "app/api/health/route.js",
+  "/api/question-bank/route": "app/api/question-bank/route.js",
   "/api/reset/route": "app/api/reset/route.js",
   "/api/students/route": "app/api/students/route.js",
   "/api/tests/route": "app/api/tests/route.js",
   "/api/tpo-profile/route": "app/api/tpo-profile/route.js",
+  "/api/unmask-requests/route": "app/api/unmask-requests/route.js",
+  "/api/users/route": "app/api/users/route.js",
   "/page": "app/page.js"
 }

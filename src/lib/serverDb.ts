@@ -114,18 +114,28 @@ export function serializeDriveForRole(
     },
   };
 
-  if (role === 'manager') {
-    return sanitized;
-  }
-
   const studentRegistered = applications.some(
     (a) => a.driveId === drive.id && a.studentId === studentId
   );
   const anyRegistered = applications.some((a) => a.driveId === drive.id);
 
+  if (role === 'manager') {
+    if (drive.maskLevel < 3) {
+      sanitized.verification = {
+        ...drive.verification,
+        cin: 'Confidential (Requires Level 3 Admin Share)',
+        gst: 'Confidential (Requires Level 3 Admin Share)',
+        hrEmail: 'Confidential (Requires Level 3 Admin Share)',
+        realOfficeLocation: `${drive.company.hqCity} (Confidential)`,
+      };
+    }
+    return sanitized;
+  }
+
   const revealedForTpo =
     role === 'tpo' && (drive.isDisplayedToTpo || drive.maskLevel >= 1 || anyRegistered);
-  const revealedForStudent = role === 'student' && studentRegistered;
+  const revealedForStudent =
+    role === 'student' && studentRegistered && (drive.maskLevel >= 2 || drive.revealOnStudentRegistration);
 
   if (!revealedForTpo && !revealedForStudent) {
     sanitized.company = {
@@ -134,9 +144,20 @@ export function serializeDriveForRole(
       legalName: drive.maskedAlias,
       website: 'Confidential',
     };
+  }
+
+  const fullCorpAllowed = role === 'tpo' && drive.isDisplayedToTpo && drive.maskLevel >= 3;
+  if (!fullCorpAllowed) {
+    sanitized.company = {
+      ...sanitized.company,
+      legalName: revealedForTpo || revealedForStudent ? drive.company.brandName : drive.maskedAlias,
+      website: 'Confidential',
+    };
     sanitized.verification = {
       ...drive.verification,
-      hrEmail: 'Confidential',
+      cin: 'Confidential (Requires Level 3 Admin Share)',
+      gst: 'Confidential (Requires Level 3 Admin Share)',
+      hrEmail: 'Confidential (Requires Level 3 Admin Share)',
       realOfficeLocation: `${drive.company.hqCity} (Confidential)`,
     };
   }

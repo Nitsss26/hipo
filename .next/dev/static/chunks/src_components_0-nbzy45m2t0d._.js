@@ -1898,55 +1898,46 @@ _c = GogLogo;
 const HipoBrandLockup = ({ compact = false })=>{
     if (compact) {
         return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-            className: "flex flex-col gap-2 w-full",
+            className: "flex flex-col items-center text-center gap-3 w-full",
             children: [
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "flex items-baseline justify-between gap-2",
-                    children: [
-                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                            className: "text-[22px] font-extrabold tracking-tight leading-none bg-gradient-to-r from-slate-900 via-emerald-700 to-teal-600 dark:from-white dark:via-emerald-300 dark:to-teal-300 bg-clip-text text-transparent",
-                            children: "HIPO"
-                        }, void 0, false, {
-                            fileName: "[project]/src/components/Badges.tsx",
-                            lineNumber: 21,
-                            columnNumber: 11
-                        }, ("TURBOPACK compile-time value", void 0)),
-                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                            className: "text-[10px] font-medium text-slate-400 dark:text-slate-500 tracking-wide",
-                            children: "Placement Suite"
-                        }, void 0, false, {
-                            fileName: "[project]/src/components/Badges.tsx",
-                            lineNumber: 24,
-                            columnNumber: 11
-                        }, ("TURBOPACK compile-time value", void 0))
-                    ]
-                }, void 0, true, {
+                    className: "w-full flex justify-center",
+                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                        src: "/HIPO_LOGO.png",
+                        alt: "HIPO — Hackathons | Internships | Placements",
+                        className: "h-14 w-auto max-w-full object-contain mx-auto rounded-lg dark:bg-white dark:px-2.5 dark:py-1"
+                    }, void 0, false, {
+                        fileName: "[project]/src/components/Badges.tsx",
+                        lineNumber: 21,
+                        columnNumber: 11
+                    }, ("TURBOPACK compile-time value", void 0))
+                }, void 0, false, {
                     fileName: "[project]/src/components/Badges.tsx",
                     lineNumber: 20,
                     columnNumber: 9
                 }, ("TURBOPACK compile-time value", void 0)),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50/90 dark:bg-[#131823] border border-slate-200/80 dark:border-slate-800 shadow-2xs",
+                    className: "w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50/90 dark:bg-[#131823] border border-slate-200/80 dark:border-slate-800 shadow-2xs",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                             className: "text-[10px] font-medium text-slate-400 dark:text-slate-400 uppercase tracking-wider shrink-0",
                             children: "powered by"
                         }, void 0, false, {
                             fileName: "[project]/src/components/Badges.tsx",
-                            lineNumber: 29,
+                            lineNumber: 28,
                             columnNumber: 11
                         }, ("TURBOPACK compile-time value", void 0)),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(GogLogo, {
                             className: "h-5 w-auto"
                         }, void 0, false, {
                             fileName: "[project]/src/components/Badges.tsx",
-                            lineNumber: 32,
+                            lineNumber: 31,
                             columnNumber: 11
                         }, ("TURBOPACK compile-time value", void 0))
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/Badges.tsx",
-                    lineNumber: 28,
+                    lineNumber: 27,
                     columnNumber: 9
                 }, ("TURBOPACK compile-time value", void 0))
             ]
@@ -1959,19 +1950,20 @@ const HipoBrandLockup = ({ compact = false })=>{
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "flex items-center gap-3.5",
         children: [
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                className: "text-2xl font-extrabold tracking-tight leading-none bg-gradient-to-r from-slate-900 via-emerald-700 to-teal-600 dark:from-white dark:via-emerald-300 dark:to-teal-300 bg-clip-text text-transparent",
-                children: "HIPO"
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                src: "/HIPO_LOGO.png",
+                alt: "HIPO — Hackathons | Internships | Placements",
+                className: "h-11 w-auto object-contain rounded-lg dark:bg-white dark:px-2 dark:py-1"
             }, void 0, false, {
                 fileName: "[project]/src/components/Badges.tsx",
-                lineNumber: 40,
+                lineNumber: 39,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "h-5 w-px bg-slate-200 dark:bg-slate-800"
+                className: "h-6 w-px bg-slate-200 dark:bg-slate-800"
             }, void 0, false, {
                 fileName: "[project]/src/components/Badges.tsx",
-                lineNumber: 43,
+                lineNumber: 44,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1982,26 +1974,26 @@ const HipoBrandLockup = ({ compact = false })=>{
                         children: "powered by"
                     }, void 0, false, {
                         fileName: "[project]/src/components/Badges.tsx",
-                        lineNumber: 45,
+                        lineNumber: 46,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(GogLogo, {
                         className: "h-6 w-auto"
                     }, void 0, false, {
                         fileName: "[project]/src/components/Badges.tsx",
-                        lineNumber: 48,
+                        lineNumber: 49,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/Badges.tsx",
-                lineNumber: 44,
+                lineNumber: 45,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0))
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/Badges.tsx",
-        lineNumber: 39,
+        lineNumber: 38,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };
@@ -2018,12 +2010,12 @@ const CollegeLogoBadge = ({ collegeCode, color = '#059669', logoUrl, className =
                 className: "w-full h-full object-contain"
             }, void 0, false, {
                 fileName: "[project]/src/components/Badges.tsx",
-                lineNumber: 69,
+                lineNumber: 70,
                 columnNumber: 9
             }, ("TURBOPACK compile-time value", void 0))
         }, void 0, false, {
             fileName: "[project]/src/components/Badges.tsx",
-            lineNumber: 65,
+            lineNumber: 66,
             columnNumber: 7
         }, ("TURBOPACK compile-time value", void 0));
     }
@@ -2037,7 +2029,7 @@ const CollegeLogoBadge = ({ collegeCode, color = '#059669', logoUrl, className =
         children: collegeCode.slice(0, 5)
     }, void 0, false, {
         fileName: "[project]/src/components/Badges.tsx",
-        lineNumber: 74,
+        lineNumber: 75,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };
@@ -2052,14 +2044,14 @@ const VerificationBadgePill = ({ badge })=>{
                     strokeWidth: 2.3
                 }, void 0, false, {
                     fileName: "[project]/src/components/Badges.tsx",
-                    lineNumber: 88,
+                    lineNumber: 89,
                     columnNumber: 9
                 }, ("TURBOPACK compile-time value", void 0)),
                 "Gold Verified"
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/Badges.tsx",
-            lineNumber: 87,
+            lineNumber: 88,
             columnNumber: 7
         }, ("TURBOPACK compile-time value", void 0));
     }
@@ -2072,14 +2064,14 @@ const VerificationBadgePill = ({ badge })=>{
                     strokeWidth: 2.2
                 }, void 0, false, {
                     fileName: "[project]/src/components/Badges.tsx",
-                    lineNumber: 96,
+                    lineNumber: 97,
                     columnNumber: 9
                 }, ("TURBOPACK compile-time value", void 0)),
                 "Silver Verified"
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/Badges.tsx",
-            lineNumber: 95,
+            lineNumber: 96,
             columnNumber: 7
         }, ("TURBOPACK compile-time value", void 0));
     }
@@ -2091,14 +2083,14 @@ const VerificationBadgePill = ({ badge })=>{
                 strokeWidth: 2
             }, void 0, false, {
                 fileName: "[project]/src/components/Badges.tsx",
-                lineNumber: 103,
+                lineNumber: 104,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             "Unverified"
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/Badges.tsx",
-        lineNumber: 102,
+        lineNumber: 103,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };
@@ -2113,14 +2105,14 @@ const MaskingStatusPill = ({ masked, label })=>{
                     strokeWidth: 1.9
                 }, void 0, false, {
                     fileName: "[project]/src/components/Badges.tsx",
-                    lineNumber: 116,
+                    lineNumber: 117,
                     columnNumber: 9
                 }, ("TURBOPACK compile-time value", void 0)),
                 label || 'Partner Confidential'
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/Badges.tsx",
-            lineNumber: 115,
+            lineNumber: 116,
             columnNumber: 7
         }, ("TURBOPACK compile-time value", void 0));
     }
@@ -2132,14 +2124,14 @@ const MaskingStatusPill = ({ masked, label })=>{
                 strokeWidth: 1.9
             }, void 0, false, {
                 fileName: "[project]/src/components/Badges.tsx",
-                lineNumber: 123,
+                lineNumber: 124,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             label || 'Company Visible'
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/Badges.tsx",
-        lineNumber: 122,
+        lineNumber: 123,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };
@@ -2182,14 +2174,14 @@ const ApplicationStatusPill = ({ status })=>{
                 className: `w-1.5 h-1.5 rounded-full ${styles[status].dot}`
             }, void 0, false, {
                 fileName: "[project]/src/components/Badges.tsx",
-                lineNumber: 165,
+                lineNumber: 166,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             status
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/Badges.tsx",
-        lineNumber: 162,
+        lineNumber: 163,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };
@@ -2211,7 +2203,7 @@ const RoleBadgePill = ({ role, subRole, compact = false })=>{
         children: label
     }, void 0, false, {
         fileName: "[project]/src/components/Badges.tsx",
-        lineNumber: 200,
+        lineNumber: 201,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };

@@ -216,13 +216,33 @@ export const portalApi = {
     appId: string,
     status: ApplicationStatus,
     screeningScore?: number,
-    auditLog?: AuditLogEntry
+    auditLog?: AuditLogEntry,
+    proctoring?: {
+      totalViolations: number;
+      tabWarnings: number;
+      voiceWarnings: number;
+      fullscreenWarnings: number;
+      violationLogs: string[];
+    }
   ): Promise<boolean> {
     try {
       const res = await fetchWithTimeout(`/api/applications/${appId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status, screeningScore, auditLog }),
+        body: JSON.stringify({
+          status,
+          screeningScore,
+          auditLog,
+          ...(proctoring
+            ? {
+                proctoringViolations: proctoring.totalViolations,
+                tabWarnings: proctoring.tabWarnings,
+                voiceWarnings: proctoring.voiceWarnings,
+                fullscreenWarnings: proctoring.fullscreenWarnings,
+                violationLogs: proctoring.violationLogs,
+              }
+            : {}),
+        }),
       });
       return res.ok;
     } catch {

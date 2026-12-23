@@ -123,6 +123,12 @@
       "namedRegex": "^/api/health(?:/)?$"
     },
     {
+      "page": "/api/question-bank",
+      "regex": "^/api/question\\-bank(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/question\\-bank(?:/)?$"
+    },
+    {
       "page": "/api/reset",
       "regex": "^/api/reset(?:/)?$",
       "routeKeys": {},
@@ -145,6 +151,18 @@
       "regex": "^/api/tpo\\-profile(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/tpo\\-profile(?:/)?$"
+    },
+    {
+      "page": "/api/unmask-requests",
+      "regex": "^/api/unmask\\-requests(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/unmask\\-requests(?:/)?$"
+    },
+    {
+      "page": "/api/users",
+      "regex": "^/api/users(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/users(?:/)?$"
     }
   ],
   "dataRoutes": [],

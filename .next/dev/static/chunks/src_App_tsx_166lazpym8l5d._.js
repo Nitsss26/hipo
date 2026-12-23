@@ -149,6 +149,7 @@ function App() {
     const [badgeFilter, setBadgeFilter] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('all');
     const [studentStatusFilter, setStudentStatusFilter] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('all');
     const [studentCollegeFilter, setStudentCollegeFilter] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('all');
+    const [studentDriveFilter, setStudentDriveFilter] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('all');
     const [selectedDriveId, setSelectedDriveId] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [drawerInitialTab, setDrawerInitialTab] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('opening');
     const [showRegisterModal, setShowRegisterModal] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
@@ -283,28 +284,62 @@ function App() {
             setBackendOnline(ok);
         }
     };
-    const handleRequestUnmask = (driveId, reason)=>{
+    const handleRequestUnmask = async (driveId, reason)=>{
+        if (!currentUser) return;
+        const isOM = role === 'manager' && (currentUser.subRole === 'Operation Manager' || currentUser.subRole === 'OM');
+        const allowed = (role === 'tpo' || role === 'manager' && !isOM) && (currentUser.permissions?.canRequestUnmask ?? true);
+        if (!allowed) return;
         const target = drives.find((d)=>d.id === driveId);
         if (!target) return;
+        const roleLabel = currentUser.subRole || role.toUpperCase();
         const req = {
             id: `unmask-${Date.now()}`,
             driveId,
             driveCode: target.opening.driveCode,
-            requestedBy: `Sneha Iyer (${managerSubRole})`,
+            requestedBy: `${currentUser.name} (${roleLabel})`,
             reason,
             status: 'Pending',
+            createdAt: new Date().toISOString()
+        };
+        const log = buildAuditEntry('Requested Company Unmask', `${target.opening.driveCode}`, `${req.requestedBy} requested Admin unmask: ${reason}`);
+        const notif = {
+            id: `notif-${Date.now()}`,
+            targetRole: 'admin',
+            title: `Unmask Request · ${target.opening.driveCode}`,
+            message: `${req.requestedBy} requested TPO unmask: ${reason}`,
+            read: false,
             createdAt: new Date().toISOString()
         };
         setUnmaskRequests((prev)=>[
                 req,
                 ...prev
             ]);
-        pushNotification('admin', `Unmask Request · ${target.opening.driveCode}`, `${req.requestedBy} requested TPO unmask: ${reason}`);
-        const log = buildAuditEntry('Requested Company Unmask', `${target.opening.driveCode}`, `Manager requested Admin unmask: ${reason}`);
+        setNotifications((prev)=>[
+                notif,
+                ...prev
+            ]);
         setAuditLogs((prev)=>[
                 log,
                 ...prev
             ]);
+        if (backendOnline) {
+            await fetch('/api/unmask-requests', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    driveId,
+                    reason,
+                    requesterRole: role,
+                    requesterSubRole: currentUser.subRole,
+                    requesterName: currentUser.name,
+                    request: req,
+                    notification: notif,
+                    auditLog: log
+                })
+            }).catch(()=>{});
+        }
     };
     const handleResolveUnmaskRequest = async (reqId, approve)=>{
         const req = unmaskRequests.find((r)=>r.id === reqId);
@@ -316,11 +351,39 @@ function App() {
         if (approve) {
             await handleSetMaskLevel(req.driveId, 1);
         } else {
-            const log = buildAuditEntry('Rejected Unmask Request', req.driveCode, `Admin rejected Manager unmask request from ${req.requestedBy}.`);
+            const log = buildAuditEntry('Rejected Unmask Request', req.driveCode, `Admin rejected unmask request from ${req.requestedBy}.`);
             setAuditLogs((prev)=>[
                     log,
                     ...prev
                 ]);
+            if (backendOnline) {
+                await fetch('/api/unmask-requests', {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        reqId,
+                        approve: false,
+                        actorRole: role,
+                        auditLog: log
+                    })
+                }).catch(()=>{});
+            }
+            return;
+        }
+        if (backendOnline) {
+            await fetch('/api/unmask-requests', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    reqId,
+                    approve: true,
+                    actorRole: role
+                })
+            }).catch(()=>{});
         }
     };
     const handleToggleVerificationCheck = async (driveId, checkKey)=>{
@@ -465,6 +528,7 @@ function App() {
     const handleUpdateStudentStatus = async (appId, newStatus)=>{
         const app = applications.find((a)=>a.id === appId);
         if (!app) return;
+        const drive = drives.find((d)=>d.id === app.driveId);
         const log = buildAuditEntry(`Updated Candidate Stage to ${newStatus}`, `${app.studentName} (${app.rollNo})`, `Stage updated from ${app.status} to ${newStatus}.`);
         setApplications((prev)=>prev.map((a)=>a.id === appId ? {
                     ...a,
@@ -474,6 +538,11 @@ function App() {
                 log,
                 ...prev
             ]);
+        if (newStatus === 'Shortlisted') {
+            const compLabel = drive?.company.brandName || drive?.maskedAlias || 'Hiring Partner';
+            pushNotification('tpo', `Shortlist Published · ${drive?.opening.driveCode || ''}`, `${app.studentName} (${app.collegeName}) has been shortlisted by ${compLabel}.`);
+            pushNotification('student', `You are Shortlisted! · ${compLabel}`, `Congratulations ${app.studentName}! You have been shortlisted for ${drive?.opening.roleTitle || 'the drive'}.`);
+        }
         if (storageMode === 'api') {
             const ok = await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$services$2f$api$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["portalApi"].updateApplicationStatus(appId, newStatus, app.screeningScore, log);
             setBackendOnline(ok);
@@ -529,23 +598,31 @@ function App() {
             setBackendOnline(ok);
         }
     };
-    const handleCompleteTest = async (driveId, scorePct, passed)=>{
-        const app = applications.find((a)=>a.driveId === driveId && a.studentId === __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$seedData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CURRENT_STUDENT_PROFILE"].id);
+    const handleCompleteTest = async (driveId, scorePct, passed, proctoring)=>{
+        const app = applications.find((a)=>a.driveId === driveId && a.studentId === studentProfile.id);
         if (!app) return;
         const newStatus = passed ? 'Screening Passed' : 'Screening Failed';
         const drive = drives.find((d)=>d.id === driveId);
-        const log = buildAuditEntry(passed ? 'Passed Screening Test' : 'Completed Screening Test', `${__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$seedData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CURRENT_STUDENT_PROFILE"].name} · ${drive?.opening.driveCode || driveId}`, `Scored ${scorePct}% (${passed ? 'Passed' : 'Below Cutoff'}).`);
+        const warningsSummary = proctoring ? ` · Proctoring Warnings: ${proctoring.totalViolations} (Tab: ${proctoring.tabWarnings}, Voice dB: ${proctoring.voiceWarnings}, ExitFS: ${proctoring.fullscreenWarnings})` : '';
+        const log = buildAuditEntry(passed ? 'Passed Screening Test' : 'Completed Screening Test', `${studentProfile.name} · ${drive?.opening.driveCode || driveId}`, `Scored ${scorePct}% (${passed ? 'Passed' : 'Below Cutoff'})${warningsSummary}.`);
         setApplications((prev)=>prev.map((a)=>a.id === app.id ? {
                     ...a,
                     screeningScore: scorePct,
-                    status: newStatus
+                    status: newStatus,
+                    ...proctoring ? {
+                        proctoringViolations: proctoring.totalViolations,
+                        tabWarnings: proctoring.tabWarnings,
+                        voiceWarnings: proctoring.voiceWarnings,
+                        fullscreenWarnings: proctoring.fullscreenWarnings,
+                        violationLogs: proctoring.violationLogs
+                    } : {}
                 } : a));
         setAuditLogs((prev)=>[
                 log,
                 ...prev
             ]);
         if (storageMode === 'api') {
-            const ok = await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$services$2f$api$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["portalApi"].updateApplicationStatus(app.id, newStatus, scorePct, log);
+            const ok = await __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$services$2f$api$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["portalApi"].updateApplicationStatus(app.id, newStatus, scorePct, log, proctoring);
             setBackendOnline(ok);
         }
     };
@@ -597,16 +674,21 @@ function App() {
         "App.useMemo[filteredApplications]": ()=>{
             return applications.filter({
                 "App.useMemo[filteredApplications]": (a)=>{
+                    if (role === 'tpo' && a.collegeName !== tpoProfile.collegeName) return false;
                     if (studentStatusFilter !== 'all' && a.status !== studentStatusFilter) return false;
                     if (studentCollegeFilter !== 'all' && a.collegeName !== studentCollegeFilter) return false;
+                    if (studentDriveFilter !== 'all' && a.driveId !== studentDriveFilter) return false;
                     return true;
                 }
             }["App.useMemo[filteredApplications]"]);
         }
     }["App.useMemo[filteredApplications]"], [
         applications,
+        role,
+        tpoProfile.collegeName,
         studentStatusFilter,
-        studentCollegeFilter
+        studentCollegeFilter,
+        studentDriveFilter
     ]);
     const selectedDrive = drives.find((d)=>d.id === selectedDriveId) || null;
     const pocAllowed = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["canViewCompanyPoC"])(role);
@@ -784,6 +866,7 @@ function App() {
                         canAddStudents: true,
                         canRemoveStudents: true,
                         canVerifyBacklogs: true,
+                        canRequestUnmask: true,
                         canViewUnmaskedCompanies: false,
                         canExportReports: true
                     }
@@ -800,7 +883,7 @@ function App() {
             }
         }, void 0, false, {
             fileName: "[project]/src/App.tsx",
-            lineNumber: 726,
+            lineNumber: 826,
             columnNumber: 7
         }, this);
     }
@@ -892,12 +975,12 @@ function App() {
                             compact: true
                         }, void 0, false, {
                             fileName: "[project]/src/App.tsx",
-                            lineNumber: 932,
+                            lineNumber: 1033,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/App.tsx",
-                        lineNumber: 931,
+                        lineNumber: 1032,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("nav", {
@@ -913,7 +996,7 @@ function App() {
                                         className: `w-4 h-4 shrink-0 ${active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 949,
+                                        lineNumber: 1050,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -921,19 +1004,19 @@ function App() {
                                         children: item.label
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 954,
+                                        lineNumber: 1055,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, item.id, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 940,
+                                lineNumber: 1041,
                                 columnNumber: 15
                             }, this);
                         })
                     }, void 0, false, {
                         fileName: "[project]/src/App.tsx",
-                        lineNumber: 935,
+                        lineNumber: 1036,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -950,7 +1033,7 @@ function App() {
                                                 children: currentUser.name
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 964,
+                                                lineNumber: 1065,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["RoleBadgePill"], {
@@ -959,13 +1042,13 @@ function App() {
                                                 compact: true
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 967,
+                                                lineNumber: 1068,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 963,
+                                        lineNumber: 1064,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -973,13 +1056,13 @@ function App() {
                                         children: currentUser.email
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 969,
+                                        lineNumber: 1070,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 962,
+                                lineNumber: 1063,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -993,14 +1076,14 @@ function App() {
                                                 className: "w-3.5 h-3.5 text-amber-600 dark:text-amber-400"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 979,
+                                                lineNumber: 1080,
                                                 columnNumber: 15
                                             }, this),
                                             " Sign Out"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 975,
+                                        lineNumber: 1076,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1011,32 +1094,32 @@ function App() {
                                                 className: "w-3.5 h-3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 985,
+                                                lineNumber: 1086,
                                                 columnNumber: 15
                                             }, this),
                                             " Reset"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 981,
+                                        lineNumber: 1082,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 974,
+                                lineNumber: 1075,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/App.tsx",
-                        lineNumber: 961,
+                        lineNumber: 1062,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 930,
+                lineNumber: 1031,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1055,7 +1138,7 @@ function App() {
                                         className: "w-10 h-10"
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 997,
+                                        lineNumber: 1098,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1069,7 +1152,7 @@ function App() {
                                                         children: roleSummary[role].title
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1006,
+                                                        lineNumber: 1107,
                                                         columnNumber: 17
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1077,13 +1160,13 @@ function App() {
                                                         children: roleSummary[role].badge
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1009,
+                                                        lineNumber: 1110,
                                                         columnNumber: 17
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1005,
+                                                lineNumber: 1106,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1091,19 +1174,19 @@ function App() {
                                                 children: roleSummary[role].subtitle
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1013,
+                                                lineNumber: 1114,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1004,
+                                        lineNumber: 1105,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 995,
+                                lineNumber: 1096,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1118,18 +1201,18 @@ function App() {
                                             className: "w-4 h-4 text-amber-400"
                                         }, void 0, false, {
                                             fileName: "[project]/src/App.tsx",
-                                            lineNumber: 1027,
+                                            lineNumber: 1128,
                                             columnNumber: 27
                                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$moon$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Moon$3e$__["Moon"], {
                                             className: "w-4 h-4"
                                         }, void 0, false, {
                                             fileName: "[project]/src/App.tsx",
-                                            lineNumber: 1027,
+                                            lineNumber: 1128,
                                             columnNumber: 72
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1021,
+                                        lineNumber: 1122,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1144,7 +1227,7 @@ function App() {
                                                         className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1036,
+                                                        lineNumber: 1137,
                                                         columnNumber: 17
                                                     }, this),
                                                     notifications.filter((n)=>!n.read && (n.targetRole === 'all' || n.targetRole === role)).length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1152,13 +1235,13 @@ function App() {
                                                         children: notifications.filter((n)=>!n.read && (n.targetRole === 'all' || n.targetRole === role)).length
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1038,
+                                                        lineNumber: 1139,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1031,
+                                                lineNumber: 1132,
                                                 columnNumber: 15
                                             }, this),
                                             showNotifDropdown && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1172,7 +1255,7 @@ function App() {
                                                                 children: "Notifications"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1046,
+                                                                lineNumber: 1147,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1184,13 +1267,13 @@ function App() {
                                                                 children: "Mark all read"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1047,
+                                                                lineNumber: 1148,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1045,
+                                                        lineNumber: 1146,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1203,7 +1286,7 @@ function App() {
                                                                         children: n.title
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1061,
+                                                                        lineNumber: 1162,
                                                                         columnNumber: 27
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1211,30 +1294,30 @@ function App() {
                                                                         children: n.message
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1062,
+                                                                        lineNumber: 1163,
                                                                         columnNumber: 27
                                                                     }, this)
                                                                 ]
                                                             }, n.id, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1060,
+                                                                lineNumber: 1161,
                                                                 columnNumber: 25
                                                             }, this))
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1056,
+                                                        lineNumber: 1157,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1044,
+                                                lineNumber: 1145,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1030,
+                                        lineNumber: 1131,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1245,14 +1328,14 @@ function App() {
                                                 className: "w-3.5 h-3.5 text-amber-500 dark:text-amber-400"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1074,
+                                                lineNumber: 1175,
                                                 columnNumber: 15
                                             }, this),
                                             " Switch User"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1070,
+                                        lineNumber: 1171,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1266,14 +1349,14 @@ function App() {
                                                         className: "w-3.5 h-3.5"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1087,
+                                                        lineNumber: 1188,
                                                         columnNumber: 17
                                                     }, this),
                                                     " Local Storage"
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1079,
+                                                lineNumber: 1180,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1284,20 +1367,20 @@ function App() {
                                                         className: "w-3.5 h-3.5"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1097,
+                                                        lineNumber: 1198,
                                                         columnNumber: 17
                                                     }, this),
                                                     storageMode === 'api' ? backendOnline ? 'API Connected' : 'API (Fallback)' : 'Backend API'
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1089,
+                                                lineNumber: 1190,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1078,
+                                        lineNumber: 1179,
                                         columnNumber: 13
                                     }, this),
                                     (role === 'company' || role === 'admin') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1311,14 +1394,14 @@ function App() {
                                                 className: "w-4 h-4 text-amber-600 dark:text-[#D4AF37]"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1114,
+                                                lineNumber: 1215,
                                                 columnNumber: 17
                                             }, this),
                                             "Create Test"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1107,
+                                        lineNumber: 1208,
                                         columnNumber: 15
                                     }, this),
                                     role === 'admin' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1329,26 +1412,26 @@ function App() {
                                                 className: "w-4 h-4"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1123,
+                                                lineNumber: 1224,
                                                 columnNumber: 17
                                             }, this),
                                             " Register Company"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1119,
+                                        lineNumber: 1220,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1019,
+                                lineNumber: 1120,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/App.tsx",
-                        lineNumber: 994,
+                        lineNumber: 1095,
                         columnNumber: 9
                     }, this),
                     !(0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["canViewCompanyPoC"])(role) && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1361,20 +1444,20 @@ function App() {
                                         className: "w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0"
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1133,
+                                        lineNumber: 1234,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: role === 'manager' ? `RBAC Active (${managerSubRole}): Full operations & screening test access. Company PoC Details are restricted to Admin only.` : role === 'tpo' ? 'Anti-Bypass Masking Active: Masked company names reveal only after Admin display toggle or student registration. Company PoC contacts remain private.' : 'Candidate Privacy Mode: Company names are masked until you register for a drive.'
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1134,
+                                        lineNumber: 1235,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1132,
+                                lineNumber: 1233,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1382,13 +1465,13 @@ function App() {
                                 children: "HIPO-RBAC"
                             }, void 0, false, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1142,
+                                lineNumber: 1243,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/App.tsx",
-                        lineNumber: 1131,
+                        lineNumber: 1232,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
@@ -1405,7 +1488,7 @@ function App() {
                                                 children: "Switch Partnered College TPO View:"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1154,
+                                                lineNumber: 1255,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1416,24 +1499,25 @@ function App() {
                                                         children: col.collegeCode
                                                     }, col.collegeCode, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1159,
+                                                        lineNumber: 1260,
                                                         columnNumber: 21
                                                     }, this))
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1157,
+                                                lineNumber: 1258,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1153,
+                                        lineNumber: 1254,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$RoleDashboards$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["TpoDashboardView"], {
                                         tpoProfile: tpoProfile,
                                         drives: drives.filter((d)=>d.approvalStatus !== 'Pending' && d.approvalStatus !== 'Rejected'),
                                         applications: applications.filter((a)=>a.collegeName === tpoProfile.collegeName),
+                                        screeningTests: screeningTests,
                                         onInspectDrive: (id)=>setSelectedDriveId(id),
                                         onVerifyDriveForStudents: (driveId)=>{
                                             const target = drives.find((d)=>d.id === driveId);
@@ -1450,13 +1534,13 @@ function App() {
                                         onSelectStudent: (app)=>setSelectedStudentApp(app)
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1173,
+                                        lineNumber: 1274,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1152,
+                                lineNumber: 1253,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'colleges' && (role === 'admin' || role === 'manager') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$CollegeWiseSummaryView$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CollegeWiseSummaryView"], {
@@ -1469,7 +1553,7 @@ function App() {
                                 onSelectStudent: (app)=>setSelectedStudentApp(app)
                             }, void 0, false, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1199,
+                                lineNumber: 1301,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'governance' && role === 'admin' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$AdminGovernanceView$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["AdminGovernanceView"], {
@@ -1497,6 +1581,7 @@ function App() {
                                             canAddStudents: true,
                                             canRemoveStudents: true,
                                             canVerifyBacklogs: true,
+                                            canRequestUnmask: true,
                                             canViewUnmaskedCompanies: false,
                                             canExportReports: true
                                         }
@@ -1539,11 +1624,14 @@ function App() {
                                 onToggleUserPermission: (userId, key)=>{
                                     setUsers((prev)=>prev.map((u)=>{
                                             if (u.id !== userId) return u;
+                                            const isOM = u.role === 'manager' && (u.subRole === 'Operation Manager' || u.subRole === 'OM');
+                                            if (isOM && key === 'canRequestUnmask') return u;
                                             const curr = u.permissions || {
                                                 canAddStudents: true,
                                                 canRemoveStudents: u.role === 'tpo',
                                                 canVerifyBacklogs: true,
-                                                canViewUnmaskedCompanies: u.role === 'manager',
+                                                canRequestUnmask: !isOM && (u.role === 'tpo' || u.role === 'manager'),
+                                                canViewUnmaskedCompanies: u.role === 'manager' && !isOM,
                                                 canExportReports: true
                                             };
                                             return {
@@ -1563,7 +1651,7 @@ function App() {
                                 }
                             }, void 0, false, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1211,
+                                lineNumber: 1313,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'batches' && (role === 'admin' || role === 'manager' || role === 'company') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$BatchManagementView$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["BatchManagementView"], {
@@ -1589,7 +1677,7 @@ function App() {
                                 }
                             }, void 0, false, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1293,
+                                lineNumber: 1401,
                                 columnNumber: 15
                             }, this),
                             activeNav === 'roster' && role === 'tpo' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$TpoStudentRosterView$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["TpoStudentRosterView"], {
@@ -1660,7 +1748,7 @@ function App() {
                                 }
                             }, void 0, false, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1315,
+                                lineNumber: 1423,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'drives' && role === 'student' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$RoleDashboards$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["StudentDashboardView"], {
@@ -1682,7 +1770,7 @@ function App() {
                                     })
                             }, void 0, false, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1386,
+                                lineNumber: 1494,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'drives' && role === 'company' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$CompanyDashboardView$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CompanyDashboardView"], {
@@ -1708,7 +1796,7 @@ function App() {
                                 onUpdateApplicationStatus: handleUpdateStudentStatus
                             }, void 0, false, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1404,
+                                lineNumber: 1512,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'drives' && role !== 'tpo' && role !== 'student' && role !== 'company' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1724,7 +1812,7 @@ function App() {
                                                         children: "Active Placement Drives"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1440,
+                                                        lineNumber: 1548,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1732,7 +1820,7 @@ function App() {
                                                         children: drives.length
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1441,
+                                                        lineNumber: 1549,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1743,13 +1831,13 @@ function App() {
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1444,
+                                                        lineNumber: 1552,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1439,
+                                                lineNumber: 1547,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1760,7 +1848,7 @@ function App() {
                                                         children: "Confidential to TPO"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1449,
+                                                        lineNumber: 1557,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1772,7 +1860,7 @@ function App() {
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1450,
+                                                        lineNumber: 1558,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1780,13 +1868,13 @@ function App() {
                                                         children: "Admin controls TPO reveal"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1453,
+                                                        lineNumber: 1561,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1448,
+                                                lineNumber: 1556,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1797,7 +1885,7 @@ function App() {
                                                         children: "Gold Verified Employers"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1458,
+                                                        lineNumber: 1566,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1805,7 +1893,7 @@ function App() {
                                                         children: goldCount
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1459,
+                                                        lineNumber: 1567,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1813,13 +1901,13 @@ function App() {
                                                         children: "CIN, GST, Domain & Office"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1462,
+                                                        lineNumber: 1570,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1457,
+                                                lineNumber: 1565,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1830,7 +1918,7 @@ function App() {
                                                         children: "Student Applications"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1467,
+                                                        lineNumber: 1575,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1838,7 +1926,7 @@ function App() {
                                                         children: applications.length
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1468,
+                                                        lineNumber: 1576,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1849,19 +1937,19 @@ function App() {
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1471,
+                                                        lineNumber: 1579,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1466,
+                                                lineNumber: 1574,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1438,
+                                        lineNumber: 1546,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
@@ -1877,7 +1965,7 @@ function App() {
                                                                 className: "w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1480,
+                                                                lineNumber: 1588,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1887,13 +1975,13 @@ function App() {
                                                                 className: "w-full pl-10 pr-4 py-2 text-sm bg-slate-50/70 dark:bg-[#0B0F17] text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1481,
+                                                                lineNumber: 1589,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1479,
+                                                        lineNumber: 1587,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1921,14 +2009,14 @@ function App() {
                                                                         className: "w-3.5 h-3.5"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1507,
+                                                                        lineNumber: 1615,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     " Export CSV"
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1490,
+                                                                lineNumber: 1598,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1938,7 +2026,7 @@ function App() {
                                                                         className: "w-4 h-4 text-slate-400 mr-1"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1510,
+                                                                        lineNumber: 1618,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     [
@@ -1952,20 +2040,20 @@ function App() {
                                                                             children: b === 'all' ? 'All' : b === 'gold' ? 'Gold' : b === 'silver' ? 'Silver' : 'No Badge'
                                                                         }, b, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 1512,
+                                                                            lineNumber: 1620,
                                                                             columnNumber: 25
                                                                         }, this))
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1509,
+                                                                lineNumber: 1617,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                                 className: "h-6 w-px bg-slate-200 dark:bg-slate-800"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1532,
+                                                                lineNumber: 1640,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1979,14 +2067,14 @@ function App() {
                                                                                 className: "w-3.5 h-3.5"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1543,
+                                                                                lineNumber: 1651,
                                                                                 columnNumber: 25
                                                                             }, this),
                                                                             " Table"
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1535,
+                                                                        lineNumber: 1643,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1997,32 +2085,32 @@ function App() {
                                                                                 className: "w-3.5 h-3.5"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1553,
+                                                                                lineNumber: 1661,
                                                                                 columnNumber: 25
                                                                             }, this),
                                                                             " Cards"
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1545,
+                                                                        lineNumber: 1653,
                                                                         columnNumber: 23
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1534,
+                                                                lineNumber: 1642,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1489,
+                                                        lineNumber: 1597,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1478,
+                                                lineNumber: 1586,
                                                 columnNumber: 17
                                             }, this),
                                             drivesViewMode === 'table' ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2041,7 +2129,7 @@ function App() {
                                                                             children: "Drive"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 1565,
+                                                                            lineNumber: 1673,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2049,7 +2137,7 @@ function App() {
                                                                             children: "Company & Role"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 1566,
+                                                                            lineNumber: 1674,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2057,7 +2145,7 @@ function App() {
                                                                             children: "CTC"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 1567,
+                                                                            lineNumber: 1675,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2065,7 +2153,7 @@ function App() {
                                                                             children: "Verification"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 1568,
+                                                                            lineNumber: 1676,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2073,7 +2161,7 @@ function App() {
                                                                             children: "TPO Visibility"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 1569,
+                                                                            lineNumber: 1677,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2081,18 +2169,18 @@ function App() {
                                                                             children: "Actions"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 1570,
+                                                                            lineNumber: 1678,
                                                                             columnNumber: 29
                                                                         }, this)
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1564,
+                                                                    lineNumber: 1672,
                                                                     columnNumber: 27
                                                                 }, this)
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1563,
+                                                                lineNumber: 1671,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -2112,7 +2200,7 @@ function App() {
                                                                                         children: drive.opening.driveCode
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1591,
+                                                                                        lineNumber: 1699,
                                                                                         columnNumber: 35
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2123,13 +2211,13 @@ function App() {
                                                                                         ]
                                                                                     }, void 0, true, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1594,
+                                                                                        lineNumber: 1702,
                                                                                         columnNumber: 35
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1590,
+                                                                                lineNumber: 1698,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2140,7 +2228,7 @@ function App() {
                                                                                         children: displayName
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1599,
+                                                                                        lineNumber: 1707,
                                                                                         columnNumber: 35
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2148,13 +2236,13 @@ function App() {
                                                                                         children: drive.opening.roleTitle
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1600,
+                                                                                        lineNumber: 1708,
                                                                                         columnNumber: 35
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1598,
+                                                                                lineNumber: 1706,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2166,7 +2254,7 @@ function App() {
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1604,
+                                                                                lineNumber: 1712,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2175,12 +2263,12 @@ function App() {
                                                                                     badge: drive.verification.badge
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                    lineNumber: 1608,
+                                                                                    lineNumber: 1716,
                                                                                     columnNumber: 35
                                                                                 }, this)
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1607,
+                                                                                lineNumber: 1715,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2190,12 +2278,12 @@ function App() {
                                                                                     label: drive.isDisplayedToTpo ? 'Shown to TPO' : 'Masked to TPO'
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                    lineNumber: 1611,
+                                                                                    lineNumber: 1719,
                                                                                     columnNumber: 35
                                                                                 }, this)
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1610,
+                                                                                lineNumber: 1718,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2219,7 +2307,7 @@ function App() {
                                                                                         children: "Approve & Roll Out"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1621,
+                                                                                        lineNumber: 1729,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     role === 'admin' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2231,14 +2319,14 @@ function App() {
                                                                                                     className: "w-3.5 h-3.5"
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                                    lineNumber: 1657,
+                                                                                                    lineNumber: 1765,
                                                                                                     columnNumber: 43
                                                                                                 }, this),
                                                                                                 " Mask"
                                                                                             ]
                                                                                         }, void 0, true, {
                                                                                             fileName: "[project]/src/App.tsx",
-                                                                                            lineNumber: 1656,
+                                                                                            lineNumber: 1764,
                                                                                             columnNumber: 41
                                                                                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
                                                                                             children: [
@@ -2246,19 +2334,19 @@ function App() {
                                                                                                     className: "w-3.5 h-3.5"
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                                    lineNumber: 1661,
+                                                                                                    lineNumber: 1769,
                                                                                                     columnNumber: 43
                                                                                                 }, this),
                                                                                                 " Show TPO"
                                                                                             ]
                                                                                         }, void 0, true, {
                                                                                             fileName: "[project]/src/App.tsx",
-                                                                                            lineNumber: 1660,
+                                                                                            lineNumber: 1768,
                                                                                             columnNumber: 41
                                                                                         }, this)
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1647,
+                                                                                        lineNumber: 1755,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2267,41 +2355,41 @@ function App() {
                                                                                         children: "Inspect"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1666,
+                                                                                        lineNumber: 1774,
                                                                                         columnNumber: 35
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1616,
+                                                                                lineNumber: 1724,
                                                                                 columnNumber: 33
                                                                             }, this)
                                                                         ]
                                                                     }, drive.id, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1585,
+                                                                        lineNumber: 1693,
                                                                         columnNumber: 31
                                                                     }, this);
                                                                 })
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1573,
+                                                                lineNumber: 1681,
                                                                 columnNumber: 25
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1562,
+                                                        lineNumber: 1670,
                                                         columnNumber: 23
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/App.tsx",
-                                                    lineNumber: 1561,
+                                                    lineNumber: 1669,
                                                     columnNumber: 21
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1560,
+                                                lineNumber: 1668,
                                                 columnNumber: 19
                                             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                 className: "grid grid-cols-1 xl:grid-cols-2 gap-4",
@@ -2326,7 +2414,7 @@ function App() {
                                                                                         children: drive.opening.driveCode
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1701,
+                                                                                        lineNumber: 1809,
                                                                                         columnNumber: 33
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MaskingStatusPill"], {
@@ -2334,26 +2422,26 @@ function App() {
                                                                                         label: drive.isDisplayedToTpo ? 'Shown to TPO' : 'Masked to TPO'
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1704,
+                                                                                        lineNumber: 1812,
                                                                                         columnNumber: 33
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1700,
+                                                                                lineNumber: 1808,
                                                                                 columnNumber: 31
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["VerificationBadgePill"], {
                                                                                 badge: drive.verification.badge
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1709,
+                                                                                lineNumber: 1817,
                                                                                 columnNumber: 31
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1699,
+                                                                        lineNumber: 1807,
                                                                         columnNumber: 29
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2363,7 +2451,7 @@ function App() {
                                                                                 children: displayName
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1713,
+                                                                                lineNumber: 1821,
                                                                                 columnNumber: 31
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2375,13 +2463,13 @@ function App() {
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1714,
+                                                                                lineNumber: 1822,
                                                                                 columnNumber: 31
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1712,
+                                                                        lineNumber: 1820,
                                                                         columnNumber: 29
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2394,7 +2482,7 @@ function App() {
                                                                                         children: "CTC Package"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1721,
+                                                                                        lineNumber: 1829,
                                                                                         columnNumber: 33
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2406,13 +2494,13 @@ function App() {
                                                                                         ]
                                                                                     }, void 0, true, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1722,
+                                                                                        lineNumber: 1830,
                                                                                         columnNumber: 33
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1720,
+                                                                                lineNumber: 1828,
                                                                                 columnNumber: 31
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2422,7 +2510,7 @@ function App() {
                                                                                         children: "Min CGPA"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1727,
+                                                                                        lineNumber: 1835,
                                                                                         columnNumber: 33
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2430,13 +2518,13 @@ function App() {
                                                                                         children: drive.opening.minCgpa.toFixed(1)
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1728,
+                                                                                        lineNumber: 1836,
                                                                                         columnNumber: 33
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1726,
+                                                                                lineNumber: 1834,
                                                                                 columnNumber: 31
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2446,7 +2534,7 @@ function App() {
                                                                                         children: "Applicants"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1733,
+                                                                                        lineNumber: 1841,
                                                                                         columnNumber: 33
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2457,25 +2545,25 @@ function App() {
                                                                                         ]
                                                                                     }, void 0, true, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 1734,
+                                                                                        lineNumber: 1842,
                                                                                         columnNumber: 33
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1732,
+                                                                                lineNumber: 1840,
                                                                                 columnNumber: 31
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1719,
+                                                                        lineNumber: 1827,
                                                                         columnNumber: 29
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1698,
+                                                                lineNumber: 1806,
                                                                 columnNumber: 27
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2490,7 +2578,7 @@ function App() {
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1745,
+                                                                        lineNumber: 1853,
                                                                         columnNumber: 29
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2502,7 +2590,7 @@ function App() {
                                                                                 children: drive.isDisplayedToTpo ? 'Mask TPO' : 'Show TPO'
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1750,
+                                                                                lineNumber: 1858,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2511,43 +2599,43 @@ function App() {
                                                                                 children: "Inspect Details"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1757,
+                                                                                lineNumber: 1865,
                                                                                 columnNumber: 31
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1748,
+                                                                        lineNumber: 1856,
                                                                         columnNumber: 29
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1741,
+                                                                lineNumber: 1849,
                                                                 columnNumber: 27
                                                             }, this)
                                                         ]
                                                     }, drive.id, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1693,
+                                                        lineNumber: 1801,
                                                         columnNumber: 25
                                                     }, this);
                                                 })
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1681,
+                                                lineNumber: 1789,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1477,
+                                        lineNumber: 1585,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1436,
+                                lineNumber: 1544,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'verification' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
@@ -2561,7 +2649,7 @@ function App() {
                                                 children: "Rigorous Employer Verification Matrix"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1778,
+                                                lineNumber: 1886,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2569,7 +2657,7 @@ function App() {
                                                 children: "Every employer is audited on CIN, GSTIN, LinkedIn/Portal Headcount, Corporate Domain HR Mail, Years of Establishment, and Real Office Location."
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1781,
+                                                lineNumber: 1889,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2582,7 +2670,7 @@ function App() {
                                                                 className: "w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1787,
+                                                                lineNumber: 1895,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2592,7 +2680,7 @@ function App() {
                                                                         children: "Gold Badge"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1789,
+                                                                        lineNumber: 1897,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2600,19 +2688,19 @@ function App() {
                                                                         children: "All 6/6 corporate, domain & physical office checks verified."
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1790,
+                                                                        lineNumber: 1898,
                                                                         columnNumber: 23
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1788,
+                                                                lineNumber: 1896,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1786,
+                                                        lineNumber: 1894,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2622,7 +2710,7 @@ function App() {
                                                                 className: "w-5 h-5 text-slate-600 dark:text-slate-300 shrink-0 mt-0.5"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1796,
+                                                                lineNumber: 1904,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2632,7 +2720,7 @@ function App() {
                                                                         children: "Silver Badge"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1798,
+                                                                        lineNumber: 1906,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2640,19 +2728,19 @@ function App() {
                                                                         children: "3–5 checks verified; pending physical geo-check or secondary audit."
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1799,
+                                                                        lineNumber: 1907,
                                                                         columnNumber: 23
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1797,
+                                                                lineNumber: 1905,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1795,
+                                                        lineNumber: 1903,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2662,7 +2750,7 @@ function App() {
                                                                 className: "w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1805,
+                                                                lineNumber: 1913,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2672,7 +2760,7 @@ function App() {
                                                                         children: "No Badge"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1807,
+                                                                        lineNumber: 1915,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2680,31 +2768,31 @@ function App() {
                                                                         children: "Unverified / self-declared or domain mismatch flagged."
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1808,
+                                                                        lineNumber: 1916,
                                                                         columnNumber: 23
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1806,
+                                                                lineNumber: 1914,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1804,
+                                                        lineNumber: 1912,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1785,
+                                                lineNumber: 1893,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1777,
+                                        lineNumber: 1885,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2723,7 +2811,7 @@ function App() {
                                                                     children: "Company"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1821,
+                                                                    lineNumber: 1929,
                                                                     columnNumber: 25
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2731,7 +2819,7 @@ function App() {
                                                                     children: "CIN & GSTIN"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1822,
+                                                                    lineNumber: 1930,
                                                                     columnNumber: 25
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2739,7 +2827,7 @@ function App() {
                                                                     children: "Headcount & Est."
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1823,
+                                                                    lineNumber: 1931,
                                                                     columnNumber: 25
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2747,7 +2835,7 @@ function App() {
                                                                     children: "HR Domain & Office"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1824,
+                                                                    lineNumber: 1932,
                                                                     columnNumber: 25
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2755,18 +2843,18 @@ function App() {
                                                                     children: "Badge"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1825,
+                                                                    lineNumber: 1933,
                                                                     columnNumber: 25
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/App.tsx",
-                                                            lineNumber: 1820,
+                                                            lineNumber: 1928,
                                                             columnNumber: 23
                                                         }, this)
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1819,
+                                                        lineNumber: 1927,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -2785,7 +2873,7 @@ function App() {
                                                                                 children: vis.visible ? d.company.brandName : d.maskedAlias
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1844,
+                                                                                lineNumber: 1952,
                                                                                 columnNumber: 31
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2793,13 +2881,13 @@ function App() {
                                                                                 children: vis.visible ? d.company.legalName : d.company.sector
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1847,
+                                                                                lineNumber: 1955,
                                                                                 columnNumber: 31
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1843,
+                                                                        lineNumber: 1951,
                                                                         columnNumber: 29
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2810,7 +2898,7 @@ function App() {
                                                                                 children: d.verification.cin
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1852,
+                                                                                lineNumber: 1960,
                                                                                 columnNumber: 31
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2818,13 +2906,13 @@ function App() {
                                                                                 children: d.verification.gst
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1853,
+                                                                                lineNumber: 1961,
                                                                                 columnNumber: 31
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1851,
+                                                                        lineNumber: 1959,
                                                                         columnNumber: 29
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2835,7 +2923,7 @@ function App() {
                                                                                 children: d.verification.employeeCount
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1856,
+                                                                                lineNumber: 1964,
                                                                                 columnNumber: 31
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2847,13 +2935,13 @@ function App() {
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1859,
+                                                                                lineNumber: 1967,
                                                                                 columnNumber: 31
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1855,
+                                                                        lineNumber: 1963,
                                                                         columnNumber: 29
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2864,7 +2952,7 @@ function App() {
                                                                                 children: vis.visible ? d.verification.hrEmail : 'Masked until reveal'
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1864,
+                                                                                lineNumber: 1972,
                                                                                 columnNumber: 31
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2872,13 +2960,13 @@ function App() {
                                                                                 children: vis.visible ? d.verification.realOfficeLocation : `${d.company.hqCity} (Address Masked)`
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1867,
+                                                                                lineNumber: 1975,
                                                                                 columnNumber: 31
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1863,
+                                                                        lineNumber: 1971,
                                                                         columnNumber: 29
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2887,46 +2975,46 @@ function App() {
                                                                             badge: d.verification.badge
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 1874,
+                                                                            lineNumber: 1982,
                                                                             columnNumber: 31
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1873,
+                                                                        lineNumber: 1981,
                                                                         columnNumber: 29
                                                                     }, this)
                                                                 ]
                                                             }, d.id, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1838,
+                                                                lineNumber: 1946,
                                                                 columnNumber: 27
                                                             }, this);
                                                         })
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1828,
+                                                        lineNumber: 1936,
                                                         columnNumber: 21
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1818,
+                                                lineNumber: 1926,
                                                 columnNumber: 19
                                             }, this)
                                         }, void 0, false, {
                                             fileName: "[project]/src/App.tsx",
-                                            lineNumber: 1817,
+                                            lineNumber: 1925,
                                             columnNumber: 17
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1816,
+                                        lineNumber: 1924,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1776,
+                                lineNumber: 1884,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'poc' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
@@ -2942,7 +3030,7 @@ function App() {
                                                         children: "Company Point of Contact (PoC) Directory"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1891,
+                                                        lineNumber: 1999,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2950,13 +3038,13 @@ function App() {
                                                         children: "Direct recruiter phone numbers, corporate emails, and escalation contacts."
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1894,
+                                                        lineNumber: 2002,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1890,
+                                                lineNumber: 1998,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2964,13 +3052,13 @@ function App() {
                                                 children: "Admin-Only Module"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1898,
+                                                lineNumber: 2006,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1889,
+                                        lineNumber: 1997,
                                         columnNumber: 15
                                     }, this),
                                     pocAllowed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2987,7 +3075,7 @@ function App() {
                                                                 children: "Company"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1908,
+                                                                lineNumber: 2016,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2995,7 +3083,7 @@ function App() {
                                                                 children: "Primary PoC"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1909,
+                                                                lineNumber: 2017,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3003,7 +3091,7 @@ function App() {
                                                                 children: "Designation"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1910,
+                                                                lineNumber: 2018,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3011,7 +3099,7 @@ function App() {
                                                                 children: "Direct Phone"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1911,
+                                                                lineNumber: 2019,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3019,7 +3107,7 @@ function App() {
                                                                 children: "Corporate Email"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1912,
+                                                                lineNumber: 2020,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3027,18 +3115,18 @@ function App() {
                                                                 children: "Escalation"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1913,
+                                                                lineNumber: 2021,
                                                                 columnNumber: 25
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1907,
+                                                        lineNumber: 2015,
                                                         columnNumber: 23
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/App.tsx",
-                                                    lineNumber: 1906,
+                                                    lineNumber: 2014,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -3051,7 +3139,7 @@ function App() {
                                                                     children: d.company.brandName
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1919,
+                                                                    lineNumber: 2027,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3059,7 +3147,7 @@ function App() {
                                                                     children: d.poc.name
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1920,
+                                                                    lineNumber: 2028,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3067,7 +3155,7 @@ function App() {
                                                                     children: d.poc.designation
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1921,
+                                                                    lineNumber: 2029,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3075,7 +3163,7 @@ function App() {
                                                                     children: d.poc.phone
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1922,
+                                                                    lineNumber: 2030,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3083,7 +3171,7 @@ function App() {
                                                                     children: d.poc.email
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1925,
+                                                                    lineNumber: 2033,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3098,40 +3186,40 @@ function App() {
                                                                                 children: d.poc.escalationPhone
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 1932,
+                                                                                lineNumber: 2040,
                                                                                 columnNumber: 33
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1930,
+                                                                        lineNumber: 2038,
                                                                         columnNumber: 31
                                                                     }, this) : '—'
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 1928,
+                                                                    lineNumber: 2036,
                                                                     columnNumber: 27
                                                                 }, this)
                                                             ]
                                                         }, d.id, true, {
                                                             fileName: "[project]/src/App.tsx",
-                                                            lineNumber: 1918,
+                                                            lineNumber: 2026,
                                                             columnNumber: 25
                                                         }, this))
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/App.tsx",
-                                                    lineNumber: 1916,
+                                                    lineNumber: 2024,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/App.tsx",
-                                            lineNumber: 1905,
+                                            lineNumber: 2013,
                                             columnNumber: 19
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1904,
+                                        lineNumber: 2012,
                                         columnNumber: 17
                                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                         className: "p-12 text-center space-y-3",
@@ -3142,12 +3230,12 @@ function App() {
                                                     className: "w-5 h-5"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/App.tsx",
-                                                    lineNumber: 1948,
+                                                    lineNumber: 2056,
                                                     columnNumber: 21
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1947,
+                                                lineNumber: 2055,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
@@ -3155,7 +3243,7 @@ function App() {
                                                 children: "Access Restricted — Company PoC Details"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1950,
+                                                lineNumber: 2058,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3163,19 +3251,19 @@ function App() {
                                                 children: role === 'manager' ? `Manager (${managerSubRole}) has full access to drives, verification audits, student pipelines, and screening tests, EXCEPT Company PoC Details.` : 'Company PoC phone numbers and direct HR contacts are private.'
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1953,
+                                                lineNumber: 2061,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1946,
+                                        lineNumber: 2054,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1888,
+                                lineNumber: 1996,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'students' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
@@ -3194,7 +3282,7 @@ function App() {
                                                                 className: "h-8 w-auto"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1969,
+                                                                lineNumber: 2077,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -3202,7 +3290,7 @@ function App() {
                                                                 children: "×"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1970,
+                                                                lineNumber: 2078,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CollegeLogoBadge"], {
@@ -3212,13 +3300,13 @@ function App() {
                                                                 className: "w-11 h-11"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1971,
+                                                                lineNumber: 2079,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1968,
+                                                        lineNumber: 2076,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3231,7 +3319,7 @@ function App() {
                                                                         children: tpoProfile.tpoName
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1983,
+                                                                        lineNumber: 2091,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -3239,13 +3327,13 @@ function App() {
                                                                         children: "Mandatory TPO ID"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 1986,
+                                                                        lineNumber: 2094,
                                                                         columnNumber: 23
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1982,
+                                                                lineNumber: 2090,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3260,7 +3348,7 @@ function App() {
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1990,
+                                                                lineNumber: 2098,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3272,19 +3360,19 @@ function App() {
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 1993,
+                                                                lineNumber: 2101,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 1981,
+                                                        lineNumber: 2089,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1967,
+                                                lineNumber: 2075,
                                                 columnNumber: 17
                                             }, this),
                                             (role === 'tpo' || role === 'admin') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3293,13 +3381,13 @@ function App() {
                                                 children: "Edit TPO & College Details"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 1999,
+                                                lineNumber: 2107,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 1966,
+                                        lineNumber: 2074,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3315,7 +3403,7 @@ function App() {
                                                                 children: "All Companies & Student Status Transparency Ledger"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2011,
+                                                                lineNumber: 2119,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3323,13 +3411,13 @@ function App() {
                                                                 children: "Click any student to inspect full academic & contact details. TPOs can remove a student with a mandatory reason."
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2014,
+                                                                lineNumber: 2122,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 2010,
+                                                        lineNumber: 2118,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3349,7 +3437,7 @@ function App() {
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2026,
+                                                                        lineNumber: 2134,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     colleges.map((c)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3361,14 +3449,45 @@ function App() {
                                                                             ]
                                                                         }, c.collegeCode, true, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2028,
+                                                                            lineNumber: 2136,
                                                                             columnNumber: 27
                                                                         }, this))
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2021,
+                                                                lineNumber: 2129,
                                                                 columnNumber: 23
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
+                                                                value: studentDriveFilter,
+                                                                onChange: (e)=>setStudentDriveFilter(e.target.value),
+                                                                className: "bg-white dark:bg-[#090B10] text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-[#262E3D] rounded-lg px-3 py-1.5 text-xs font-semibold max-w-[230px]",
+                                                                children: [
+                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                                        value: "all",
+                                                                        children: "All Companies / Drives"
+                                                                    }, void 0, false, {
+                                                                        fileName: "[project]/src/App.tsx",
+                                                                        lineNumber: 2147,
+                                                                        columnNumber: 23
+                                                                    }, this),
+                                                                    drives.map((d)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                                            value: d.id,
+                                                                            children: [
+                                                                                d.opening.driveCode,
+                                                                                " — ",
+                                                                                (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["getDisplayCompanyName"])(d, role, applications, studentProfile.id, currentUser?.subRole)
+                                                                            ]
+                                                                        }, d.id, true, {
+                                                                            fileName: "[project]/src/App.tsx",
+                                                                            lineNumber: 2149,
+                                                                            columnNumber: 25
+                                                                        }, this))
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "[project]/src/App.tsx",
+                                                                lineNumber: 2142,
+                                                                columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
                                                                 value: studentStatusFilter,
@@ -3380,7 +3499,7 @@ function App() {
                                                                         children: "All Statuses"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2041,
+                                                                        lineNumber: 2161,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3388,7 +3507,7 @@ function App() {
                                                                         children: "Registered"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2042,
+                                                                        lineNumber: 2162,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3396,7 +3515,7 @@ function App() {
                                                                         children: "Screening Passed"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2043,
+                                                                        lineNumber: 2163,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3404,7 +3523,7 @@ function App() {
                                                                         children: "Shortlisted"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2044,
+                                                                        lineNumber: 2164,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3412,7 +3531,7 @@ function App() {
                                                                         children: "Interviewing"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2045,
+                                                                        lineNumber: 2165,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3420,7 +3539,7 @@ function App() {
                                                                         children: "Offered"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2046,
+                                                                        lineNumber: 2166,
                                                                         columnNumber: 23
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3428,13 +3547,13 @@ function App() {
                                                                         children: "Removed by TPO"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2047,
+                                                                        lineNumber: 2167,
                                                                         columnNumber: 23
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2034,
+                                                                lineNumber: 2154,
                                                                 columnNumber: 21
                                                             }, this),
                                                             (role === 'admin' || role === 'manager' || role === 'tpo') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -3447,14 +3566,14 @@ function App() {
                                                                                 className: "w-3.5 h-3.5"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2055,
+                                                                                lineNumber: 2175,
                                                                                 columnNumber: 27
                                                                             }, this),
                                                                             " Import CSV"
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2051,
+                                                                        lineNumber: 2171,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3465,20 +3584,20 @@ function App() {
                                                                                 className: "w-3.5 h-3.5"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2061,
+                                                                                lineNumber: 2181,
                                                                                 columnNumber: 27
                                                                             }, this),
                                                                             " Enroll Student"
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2057,
+                                                                        lineNumber: 2177,
                                                                         columnNumber: 25
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2050,
+                                                                lineNumber: 2170,
                                                                 columnNumber: 23
                                                             }, this),
                                                             role === 'tpo' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3488,7 +3607,7 @@ function App() {
                                                                         className: "w-4 h-4 text-emerald-600 dark:text-[#34D562]"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2067,
+                                                                        lineNumber: 2187,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -3499,32 +3618,122 @@ function App() {
                                                                                 children: tpoProfile.tpoName
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2069,
+                                                                                lineNumber: 2189,
                                                                                 columnNumber: 32
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2068,
+                                                                        lineNumber: 2188,
                                                                         columnNumber: 25
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2066,
+                                                                lineNumber: 2186,
                                                                 columnNumber: 23
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 2019,
+                                                        lineNumber: 2127,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 2009,
+                                                lineNumber: 2117,
                                                 columnNumber: 17
+                                            }, this),
+                                            role === 'tpo' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                className: "px-5 py-3.5 bg-slate-50/90 dark:bg-[#0D111A] border-b border-slate-200 dark:border-[#1E2430]",
+                                                children: [
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                        className: "text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2",
+                                                        children: [
+                                                            "Company-Wise Shortlisting Status · ",
+                                                            tpoProfile.collegeName
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "[project]/src/App.tsx",
+                                                        lineNumber: 2198,
+                                                        columnNumber: 21
+                                                    }, this),
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                        className: "flex flex-wrap gap-2.5",
+                                                        children: drives.map((d)=>{
+                                                            const myApps = applications.filter((a)=>a.driveId === d.id && a.collegeName === tpoProfile.collegeName);
+                                                            if (myApps.length === 0) return null;
+                                                            const shortlisted = myApps.filter((a)=>a.status === 'Shortlisted' || a.status === 'Interviewing').length;
+                                                            const offered = myApps.filter((a)=>a.status === 'Offered').length;
+                                                            const active = studentDriveFilter === d.id;
+                                                            return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                                type: "button",
+                                                                onClick: ()=>setStudentDriveFilter(active ? 'all' : d.id),
+                                                                className: `px-3 py-2 rounded-xl border text-left text-xs cursor-pointer transition-colors ${active ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-400 text-emerald-950 dark:text-white' : 'bg-white dark:bg-[#111622] border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`,
+                                                                children: [
+                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                        className: "font-bold text-slate-900 dark:text-white",
+                                                                        children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["getDisplayCompanyName"])(d, role, applications, studentProfile.id, currentUser?.subRole)
+                                                                    }, void 0, false, {
+                                                                        fileName: "[project]/src/App.tsx",
+                                                                        lineNumber: 2223,
+                                                                        columnNumber: 29
+                                                                    }, this),
+                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                        className: "text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 font-mono",
+                                                                        children: [
+                                                                            myApps.length,
+                                                                            " Applied ·",
+                                                                            ' ',
+                                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                                className: "text-indigo-700 dark:text-indigo-300 font-semibold",
+                                                                                children: [
+                                                                                    shortlisted,
+                                                                                    " Shortlisted"
+                                                                                ]
+                                                                            }, void 0, true, {
+                                                                                fileName: "[project]/src/App.tsx",
+                                                                                lineNumber: 2228,
+                                                                                columnNumber: 31
+                                                                            }, this),
+                                                                            ' ',
+                                                                            "·",
+                                                                            ' ',
+                                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                                className: "text-emerald-700 dark:text-emerald-300 font-semibold",
+                                                                                children: [
+                                                                                    offered,
+                                                                                    " Offered"
+                                                                                ]
+                                                                            }, void 0, true, {
+                                                                                fileName: "[project]/src/App.tsx",
+                                                                                lineNumber: 2232,
+                                                                                columnNumber: 31
+                                                                            }, this)
+                                                                        ]
+                                                                    }, void 0, true, {
+                                                                        fileName: "[project]/src/App.tsx",
+                                                                        lineNumber: 2226,
+                                                                        columnNumber: 29
+                                                                    }, this)
+                                                                ]
+                                                            }, d.id, true, {
+                                                                fileName: "[project]/src/App.tsx",
+                                                                lineNumber: 2213,
+                                                                columnNumber: 27
+                                                            }, this);
+                                                        })
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/App.tsx",
+                                                        lineNumber: 2201,
+                                                        columnNumber: 21
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "[project]/src/App.tsx",
+                                                lineNumber: 2197,
+                                                columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                 className: "overflow-x-auto",
@@ -3540,7 +3749,7 @@ function App() {
                                                                         children: "Student"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2080,
+                                                                        lineNumber: 2247,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3548,7 +3757,7 @@ function App() {
                                                                         children: "College"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2081,
+                                                                        lineNumber: 2248,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3556,7 +3765,7 @@ function App() {
                                                                         children: "Drive / Company"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2082,
+                                                                        lineNumber: 2249,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3564,7 +3773,7 @@ function App() {
                                                                         children: "Branch & CGPA"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2083,
+                                                                        lineNumber: 2250,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3572,7 +3781,7 @@ function App() {
                                                                         children: "Test Score"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2084,
+                                                                        lineNumber: 2251,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3580,7 +3789,7 @@ function App() {
                                                                         children: "Status & Audit"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2085,
+                                                                        lineNumber: 2252,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     (role === 'tpo' || role === 'admin' || role === 'manager' || role === 'company') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3588,18 +3797,18 @@ function App() {
                                                                         children: "Action"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2090,
+                                                                        lineNumber: 2257,
                                                                         columnNumber: 27
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2079,
+                                                                lineNumber: 2246,
                                                                 columnNumber: 23
                                                             }, this)
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/App.tsx",
-                                                            lineNumber: 2078,
+                                                            lineNumber: 2245,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -3620,7 +3829,7 @@ function App() {
                                                                                     children: app.studentName
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                    lineNumber: 2115,
+                                                                                    lineNumber: 2282,
                                                                                     columnNumber: 31
                                                                                 }, this),
                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3628,13 +3837,13 @@ function App() {
                                                                                     children: app.rollNo
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                    lineNumber: 2116,
+                                                                                    lineNumber: 2283,
                                                                                     columnNumber: 31
                                                                                 }, this)
                                                                             ]
                                                                         }, void 0, true, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2114,
+                                                                            lineNumber: 2281,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3649,7 +3858,7 @@ function App() {
                                                                                         className: "w-11 h-8"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2122,
+                                                                                        lineNumber: 2289,
                                                                                         columnNumber: 33
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3660,7 +3869,7 @@ function App() {
                                                                                                 children: colInfo?.collegeCode || app.collegeName
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                                lineNumber: 2129,
+                                                                                                lineNumber: 2296,
                                                                                                 columnNumber: 35
                                                                                             }, this),
                                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3668,24 +3877,24 @@ function App() {
                                                                                                 children: app.collegeName
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                                lineNumber: 2132,
+                                                                                                lineNumber: 2299,
                                                                                                 columnNumber: 35
                                                                                             }, this)
                                                                                         ]
                                                                                     }, void 0, true, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2128,
+                                                                                        lineNumber: 2295,
                                                                                         columnNumber: 33
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2121,
+                                                                                lineNumber: 2288,
                                                                                 columnNumber: 31
                                                                             }, this)
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2120,
+                                                                            lineNumber: 2287,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3696,7 +3905,7 @@ function App() {
                                                                                     children: companyLabel
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                    lineNumber: 2139,
+                                                                                    lineNumber: 2306,
                                                                                     columnNumber: 31
                                                                                 }, this),
                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3704,13 +3913,13 @@ function App() {
                                                                                     children: drive?.opening.driveCode
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                    lineNumber: 2140,
+                                                                                    lineNumber: 2307,
                                                                                     columnNumber: 31
                                                                                 }, this)
                                                                             ]
                                                                         }, void 0, true, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2138,
+                                                                            lineNumber: 2305,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3722,15 +3931,61 @@ function App() {
                                                                             ]
                                                                         }, void 0, true, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2144,
+                                                                            lineNumber: 2311,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
                                                                             className: "py-4 px-4 font-mono text-sm text-slate-800 dark:text-slate-200 font-medium whitespace-nowrap",
-                                                                            children: app.screeningScore !== undefined ? `${app.screeningScore}%` : '—'
-                                                                        }, void 0, false, {
+                                                                            children: [
+                                                                                (()=>{
+                                                                                    const driveTest = screeningTests.find((t)=>t.driveId === app.driveId);
+                                                                                    const canSeeScore = role === 'admin' || role === 'company' || Boolean(driveTest?.scoresPublished);
+                                                                                    if (app.screeningScore === undefined) return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                                        children: "—"
+                                                                                    }, void 0, false, {
+                                                                                        fileName: "[project]/src/App.tsx",
+                                                                                        lineNumber: 2321,
+                                                                                        columnNumber: 78
+                                                                                    }, this);
+                                                                                    if (!canSeeScore) {
+                                                                                        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                                            className: "inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-[11px] font-semibold text-amber-800 dark:text-amber-300",
+                                                                                            children: "Pending Release"
+                                                                                        }, void 0, false, {
+                                                                                            fileName: "[project]/src/App.tsx",
+                                                                                            lineNumber: 2324,
+                                                                                            columnNumber: 37
+                                                                                        }, this);
+                                                                                    }
+                                                                                    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                                        children: [
+                                                                                            app.screeningScore,
+                                                                                            "%"
+                                                                                        ]
+                                                                                    }, void 0, true, {
+                                                                                        fileName: "[project]/src/App.tsx",
+                                                                                        lineNumber: 2329,
+                                                                                        columnNumber: 40
+                                                                                    }, this);
+                                                                                })(),
+                                                                                (app.proctoringViolations ?? app.tabWarnings ?? 0) > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                                    title: (app.violationLogs || []).join('\n'),
+                                                                                    className: "mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-[10px] font-semibold text-rose-700 dark:text-rose-300",
+                                                                                    children: [
+                                                                                        "⚠ ",
+                                                                                        app.proctoringViolations ?? app.tabWarnings,
+                                                                                        " Proctor Warn",
+                                                                                        (app.voiceWarnings ?? 0) > 0 ? ` (${app.voiceWarnings} dB)` : ''
+                                                                                    ]
+                                                                                }, void 0, true, {
+                                                                                    fileName: "[project]/src/App.tsx",
+                                                                                    lineNumber: 2332,
+                                                                                    columnNumber: 33
+                                                                                }, this)
+                                                                            ]
+                                                                        }, void 0, true, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2147,
+                                                                            lineNumber: 2314,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3740,7 +3995,7 @@ function App() {
                                                                                     status: app.status
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                    lineNumber: 2151,
+                                                                                    lineNumber: 2342,
                                                                                     columnNumber: 31
                                                                                 }, this),
                                                                                 app.removedByTpo && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3754,7 +4009,7 @@ function App() {
                                                                                             ]
                                                                                         }, void 0, true, {
                                                                                             fileName: "[project]/src/App.tsx",
-                                                                                            lineNumber: 2154,
+                                                                                            lineNumber: 2345,
                                                                                             columnNumber: 35
                                                                                         }, this),
                                                                                         ' ',
@@ -3762,13 +4017,13 @@ function App() {
                                                                                     ]
                                                                                 }, void 0, true, {
                                                                                     fileName: "[project]/src/App.tsx",
-                                                                                    lineNumber: 2153,
+                                                                                    lineNumber: 2344,
                                                                                     columnNumber: 33
                                                                                 }, this)
                                                                             ]
                                                                         }, void 0, true, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2150,
+                                                                            lineNumber: 2341,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         (role === 'admin' || role === 'manager' || role === 'company') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3784,7 +4039,7 @@ function App() {
                                                                                         children: "Registered"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2177,
+                                                                                        lineNumber: 2368,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3792,7 +4047,7 @@ function App() {
                                                                                         children: "Screening Passed"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2178,
+                                                                                        lineNumber: 2369,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3800,7 +4055,7 @@ function App() {
                                                                                         children: "Screening Failed"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2179,
+                                                                                        lineNumber: 2370,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3808,7 +4063,7 @@ function App() {
                                                                                         children: "Shortlisted"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2180,
+                                                                                        lineNumber: 2371,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3816,7 +4071,7 @@ function App() {
                                                                                         children: "Interviewing"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2181,
+                                                                                        lineNumber: 2372,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -3824,25 +4079,25 @@ function App() {
                                                                                         children: "Offered"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2182,
+                                                                                        lineNumber: 2373,
                                                                                         columnNumber: 37
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2167,
+                                                                                lineNumber: 2358,
                                                                                 columnNumber: 35
                                                                             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                                                 className: "text-xs text-slate-500",
                                                                                 children: "Locked (TPO Removed)"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2185,
+                                                                                lineNumber: 2376,
                                                                                 columnNumber: 35
                                                                             }, this)
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2162,
+                                                                            lineNumber: 2353,
                                                                             columnNumber: 31
                                                                         }, this),
                                                                         role === 'tpo' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3853,7 +4108,7 @@ function App() {
                                                                                 children: "Removed"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2195,
+                                                                                lineNumber: 2386,
                                                                                 columnNumber: 35
                                                                             }, this) : inlineRemovingAppId === app.id ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                                                 className: "flex items-center justify-end gap-2",
@@ -3865,7 +4120,7 @@ function App() {
                                                                                         className: "bg-white dark:bg-[#090B10] text-slate-900 dark:text-white border border-slate-300 dark:border-[#262E3D] rounded-md px-2.5 py-1.5 text-xs w-44"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2198,
+                                                                                        lineNumber: 2389,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3879,7 +4134,7 @@ function App() {
                                                                                         children: "Confirm"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2204,
+                                                                                        lineNumber: 2395,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3891,13 +4146,13 @@ function App() {
                                                                                         children: "Cancel"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2219,
+                                                                                        lineNumber: 2410,
                                                                                         columnNumber: 37
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2197,
+                                                                                lineNumber: 2388,
                                                                                 columnNumber: 35
                                                                             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                                                 onClick: ()=>setInlineRemovingAppId(app.id),
@@ -3907,54 +4162,54 @@ function App() {
                                                                                         className: "w-3.5 h-3.5"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/src/App.tsx",
-                                                                                        lineNumber: 2234,
+                                                                                        lineNumber: 2425,
                                                                                         columnNumber: 37
                                                                                     }, this),
                                                                                     " Remove"
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2230,
+                                                                                lineNumber: 2421,
                                                                                 columnNumber: 35
                                                                             }, this)
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2190,
+                                                                            lineNumber: 2381,
                                                                             columnNumber: 31
                                                                         }, this)
                                                                     ]
                                                                 }, app.id, true, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 2109,
+                                                                    lineNumber: 2276,
                                                                     columnNumber: 27
                                                                 }, this);
                                                             })
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/App.tsx",
-                                                            lineNumber: 2094,
+                                                            lineNumber: 2261,
                                                             columnNumber: 21
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/App.tsx",
-                                                    lineNumber: 2077,
+                                                    lineNumber: 2244,
                                                     columnNumber: 19
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 2076,
+                                                lineNumber: 2243,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 2008,
+                                        lineNumber: 2116,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 1965,
+                                lineNumber: 2073,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'screening' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
@@ -3970,7 +4225,7 @@ function App() {
                                                         children: "Portal Screening Tests"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 2254,
+                                                        lineNumber: 2445,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3978,13 +4233,13 @@ function App() {
                                                         children: role === 'tpo' ? `Assessment overview and pass/fail counts for ${tpoProfile.collegeName}.` : 'Companies can author screening tests directly, or GoG Managers (AD, HoI, OM) can create tests on behalf of a company.'
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 2255,
+                                                        lineNumber: 2446,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 2253,
+                                                lineNumber: 2444,
                                                 columnNumber: 17
                                             }, this),
                                             (role === 'company' || role === 'manager' || role === 'admin') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3998,20 +4253,20 @@ function App() {
                                                         className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 2269,
+                                                        lineNumber: 2460,
                                                         columnNumber: 21
                                                     }, this),
                                                     " New Screening Test"
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 2262,
+                                                lineNumber: 2453,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 2252,
+                                        lineNumber: 2443,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4025,34 +4280,60 @@ function App() {
                                             const passedCount = attempted.filter((a)=>(a.screeningScore ?? 0) >= test.passingPercentage).length;
                                             const topics = Array.from(new Set(test.questions.map((q)=>q.topic)));
                                             return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                className: "bg-white dark:bg-[#11141C] border border-slate-200 dark:border-[#262E40] rounded-xl p-6 flex flex-col justify-between gap-5",
+                                                className: "bg-white dark:bg-[#11141C] border border-slate-200 dark:border-[#262E40] border-t-4 border-t-emerald-500 dark:border-t-[#34D562] rounded-2xl p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between gap-5",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                         className: "space-y-4",
                                                         children: [
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                className: "flex items-center justify-between gap-2",
+                                                                className: "flex flex-wrap items-center justify-between gap-2",
                                                                 children: [
-                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                                        className: "font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700",
-                                                                        children: drive?.opening.driveCode
-                                                                    }, void 0, false, {
+                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                        className: "flex items-center gap-2",
+                                                                        children: [
+                                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                                className: "font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30",
+                                                                                children: drive?.opening.driveCode || test.driveId
+                                                                            }, void 0, false, {
+                                                                                fileName: "[project]/src/App.tsx",
+                                                                                lineNumber: 2503,
+                                                                                columnNumber: 29
+                                                                            }, this),
+                                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                                className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-[11px] font-semibold",
+                                                                                children: [
+                                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$shield$2d$check$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__ShieldCheck$3e$__["ShieldCheck"], {
+                                                                                        className: "w-3 h-3"
+                                                                                    }, void 0, false, {
+                                                                                        fileName: "[project]/src/App.tsx",
+                                                                                        lineNumber: 2507,
+                                                                                        columnNumber: 31
+                                                                                    }, this),
+                                                                                    " Fullscreen + Mic dB"
+                                                                                ]
+                                                                            }, void 0, true, {
+                                                                                fileName: "[project]/src/App.tsx",
+                                                                                lineNumber: 2506,
+                                                                                columnNumber: 29
+                                                                            }, this)
+                                                                        ]
+                                                                    }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2311,
+                                                                        lineNumber: 2502,
                                                                         columnNumber: 27
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                                        className: "text-xs font-medium text-slate-600 dark:text-slate-300",
+                                                                        className: "text-xs font-semibold text-slate-600 dark:text-slate-300",
                                                                         children: drive?.opening.roleTitle
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2314,
+                                                                        lineNumber: 2510,
                                                                         columnNumber: 27
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2310,
+                                                                lineNumber: 2501,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4062,114 +4343,114 @@ function App() {
                                                                         children: test.title
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2320,
+                                                                        lineNumber: 2516,
                                                                         columnNumber: 27
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                                                        className: "text-sm text-slate-600 dark:text-slate-300 mt-0.5",
+                                                                        className: "text-sm font-semibold text-emerald-700 dark:text-[#34D562] mt-0.5",
                                                                         children: companyLabel
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2321,
+                                                                        lineNumber: 2517,
                                                                         columnNumber: 27
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2319,
+                                                                lineNumber: 2515,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                                 className: "grid grid-cols-3 gap-3",
                                                                 children: [
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                        className: "p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]",
+                                                                        className: "p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30",
                                                                         children: [
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                                className: "text-[11px] text-slate-500 dark:text-slate-300",
+                                                                                className: "text-[11px] font-medium text-indigo-700 dark:text-indigo-300",
                                                                                 children: "Questions"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2327,
+                                                                                lineNumber: 2525,
                                                                                 columnNumber: 29
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                                className: "font-mono text-sm font-bold text-slate-900 dark:text-white mt-0.5",
+                                                                                className: "font-mono text-sm font-bold text-indigo-950 dark:text-white mt-0.5",
                                                                                 children: [
                                                                                     test.questions.length,
                                                                                     " MCQs"
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2328,
+                                                                                lineNumber: 2528,
                                                                                 columnNumber: 29
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2326,
+                                                                        lineNumber: 2524,
                                                                         columnNumber: 27
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                        className: "p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]",
+                                                                        className: "p-3 rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30",
                                                                         children: [
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                                className: "text-[11px] text-slate-500 dark:text-slate-300",
+                                                                                className: "text-[11px] font-medium text-amber-800 dark:text-amber-300",
                                                                                 children: "Duration"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2333,
+                                                                                lineNumber: 2533,
                                                                                 columnNumber: 29
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                                className: "font-mono text-sm font-bold text-slate-900 dark:text-white mt-0.5",
+                                                                                className: "font-mono text-sm font-bold text-amber-950 dark:text-white mt-0.5",
                                                                                 children: [
                                                                                     test.durationMinutes,
                                                                                     " mins"
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2334,
+                                                                                lineNumber: 2536,
                                                                                 columnNumber: 29
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2332,
+                                                                        lineNumber: 2532,
                                                                         columnNumber: 27
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                        className: "p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]",
+                                                                        className: "p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30",
                                                                         children: [
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                                className: "text-[11px] text-slate-500 dark:text-slate-300",
+                                                                                className: "text-[11px] font-medium text-emerald-700 dark:text-emerald-300",
                                                                                 children: "Pass Cutoff"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2339,
+                                                                                lineNumber: 2541,
                                                                                 columnNumber: 29
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                                className: "font-mono text-sm font-bold text-amber-700 dark:text-[#F3D27A] mt-0.5",
+                                                                                className: "font-mono text-sm font-bold text-emerald-900 dark:text-[#34D562] mt-0.5",
                                                                                 children: [
                                                                                     test.passingPercentage,
                                                                                     "%"
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2340,
+                                                                                lineNumber: 2544,
                                                                                 columnNumber: 29
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2338,
+                                                                        lineNumber: 2540,
                                                                         columnNumber: 27
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2325,
+                                                                lineNumber: 2523,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4178,16 +4459,16 @@ function App() {
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                                         className: "flex flex-wrap gap-1.5",
                                                                         children: topics.map((t)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                                                className: "px-2 py-0.5 rounded bg-slate-100 dark:bg-[#090B10] border border-slate-200 dark:border-[#262E40] text-slate-700 dark:text-slate-200",
+                                                                                className: "px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-200 font-medium",
                                                                                 children: t
                                                                             }, t, false, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2350,
+                                                                                lineNumber: 2554,
                                                                                 columnNumber: 31
                                                                             }, this))
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2348,
+                                                                        lineNumber: 2552,
                                                                         columnNumber: 27
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4204,19 +4485,19 @@ function App() {
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/App.tsx",
-                                                                                lineNumber: 2360,
+                                                                                lineNumber: 2564,
                                                                                 columnNumber: 29
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2358,
+                                                                        lineNumber: 2562,
                                                                         columnNumber: 27
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2347,
+                                                                lineNumber: 2551,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4229,19 +4510,19 @@ function App() {
                                                                         children: test.createdByName
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2368,
+                                                                        lineNumber: 2572,
                                                                         columnNumber: 27
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2366,
+                                                                lineNumber: 2570,
                                                                 columnNumber: 25
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 2309,
+                                                        lineNumber: 2500,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4251,19 +4532,19 @@ function App() {
                                                                     testId: test.id,
                                                                     driveId: test.driveId
                                                                 }),
-                                                            className: "px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#34D562] dark:hover:bg-[#28B852] text-white dark:text-[#050505] text-xs font-semibold cursor-pointer",
-                                                            children: studentApp.screeningScore !== undefined ? `Retake (Score: ${studentApp.screeningScore}%)` : 'Take Screening Test'
+                                                            className: "px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-xs cursor-pointer",
+                                                            children: studentApp.screeningScore !== undefined ? test.scoresPublished ? `Retake Full-Screen Test (Score: ${studentApp.screeningScore}%)` : 'Submitted · Score Pending Release (Retake)' : 'Start Full-Screen Test'
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/App.tsx",
-                                                            lineNumber: 2375,
+                                                            lineNumber: 2579,
                                                             columnNumber: 29
                                                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                             onClick: ()=>handleRegisterStudent(test.driveId),
-                                                            className: "px-4 py-2 rounded-lg border border-amber-300 dark:border-[#D4AF37]/40 bg-amber-50 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3D27A] text-xs font-semibold cursor-pointer",
+                                                            className: "px-4 py-2 rounded-xl border border-amber-300 dark:border-[#D4AF37]/40 bg-amber-50 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3D27A] text-xs font-semibold cursor-pointer",
                                                             children: "Register to Unlock Test"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/App.tsx",
-                                                            lineNumber: 2386,
+                                                            lineNumber: 2592,
                                                             columnNumber: 29
                                                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
                                                             children: [
@@ -4274,72 +4555,157 @@ function App() {
                                                                             setSelectedDriveId(drive.id);
                                                                         }
                                                                     },
-                                                                    className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-[#2D364C] bg-white dark:bg-[#1A2030] hover:bg-slate-50 dark:hover:bg-[#222A3E] text-xs font-semibold text-slate-800 dark:text-white cursor-pointer",
+                                                                    className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs cursor-pointer",
                                                                     children: [
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$file$2d$check$2d$corner$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__FileCheck2$3e$__["FileCheck2"], {
-                                                                            className: "w-3.5 h-3.5 text-amber-600 dark:text-[#D4AF37]"
+                                                                            className: "w-3.5 h-3.5"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/App.tsx",
-                                                                            lineNumber: 2404,
+                                                                            lineNumber: 2610,
                                                                             columnNumber: 31
                                                                         }, this),
                                                                         " View Questions & Drive"
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 2395,
+                                                                    lineNumber: 2601,
                                                                     columnNumber: 29
                                                                 }, this),
+                                                                (role === 'admin' || role === 'company' || role === 'manager') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                                    onClick: async ()=>{
+                                                                        setScreeningTests((prev)=>prev.filter((t)=>t.id !== test.id));
+                                                                        const log = buildAuditEntry('Deleted Screening Test', `${test.title}`, `Removed screening assessment for ${drive?.opening.driveCode || test.driveId}.`);
+                                                                        setAuditLogs((prev)=>[
+                                                                                log,
+                                                                                ...prev
+                                                                            ]);
+                                                                        if (backendOnline) {
+                                                                            await fetch(`/api/tests?id=${encodeURIComponent(test.id)}`, {
+                                                                                method: 'DELETE'
+                                                                            }).catch(()=>{});
+                                                                        }
+                                                                    },
+                                                                    className: "inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-semibold cursor-pointer",
+                                                                    children: "Delete"
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/src/App.tsx",
+                                                                    lineNumber: 2613,
+                                                                    columnNumber: 31
+                                                                }, this),
+                                                                (role === 'company' || role === 'admin') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                                    onClick: async ()=>{
+                                                                        const nextPub = !test.scoresPublished;
+                                                                        setScreeningTests((prev)=>prev.map((t)=>t.id === test.id ? {
+                                                                                    ...t,
+                                                                                    scoresPublished: nextPub
+                                                                                } : t));
+                                                                        const log = buildAuditEntry(nextPub ? 'Released Screening Scores' : 'Locked Screening Scores', `${drive?.opening.driveCode || test.driveId} · ${test.title}`, nextPub ? 'Marks & percentages released to TPOs and Students.' : 'Marks hidden from TPOs and Students (Company/Admin only).');
+                                                                        setAuditLogs((prev)=>[
+                                                                                log,
+                                                                                ...prev
+                                                                            ]);
+                                                                        if (nextPub) {
+                                                                            pushNotification('tpo', `Scores Released · ${drive?.opening.driveCode || ''}`, `Screening marks for ${test.title} are now visible to TPOs and Students.`);
+                                                                            pushNotification('student', `Scores Released · ${drive?.opening.driveCode || ''}`, `Your screening test marks for ${test.title} have been released.`);
+                                                                        }
+                                                                        if (backendOnline) {
+                                                                            await fetch('/api/tests', {
+                                                                                method: 'PATCH',
+                                                                                headers: {
+                                                                                    'Content-Type': 'application/json'
+                                                                                },
+                                                                                body: JSON.stringify({
+                                                                                    testId: test.id,
+                                                                                    updates: {
+                                                                                        scoresPublished: nextPub
+                                                                                    },
+                                                                                    auditLog: log
+                                                                                })
+                                                                            }).catch(()=>{});
+                                                                        }
+                                                                    },
+                                                                    className: `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${test.scoresPublished ? 'bg-sky-600 hover:bg-sky-700 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700'}`,
+                                                                    children: test.scoresPublished ? 'Scores Released' : 'Release Scores'
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/src/App.tsx",
+                                                                    lineNumber: 2635,
+                                                                    columnNumber: 31
+                                                                }, this),
                                                                 (role === 'company' || role === 'manager' || role === 'admin') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                                                    onClick: ()=>{
+                                                                    onClick: async ()=>{
                                                                         const nextShared = !test.sharedWithStudents;
                                                                         setScreeningTests((prev)=>prev.map((t)=>t.id === test.id ? {
                                                                                     ...t,
                                                                                     sharedWithStudents: nextShared
                                                                                 } : t));
+                                                                        const log = buildAuditEntry(nextShared ? 'Shared Screening Test with Students' : 'Unshared Screening Test from Students', `${drive?.opening.driveCode || test.driveId} · ${test.title}`, nextShared ? 'Test published and shared with registered students.' : 'Test hidden from students (Not Shared with Students).');
+                                                                        setAuditLogs((prev)=>[
+                                                                                log,
+                                                                                ...prev
+                                                                            ]);
                                                                         if (nextShared) {
                                                                             pushNotification('student', `Screening Test Shared · ${drive?.opening.driveCode || ''}`, `${test.title} is now live for registered students.`);
-                                                                            const log = buildAuditEntry('Shared Screening Test with Students', `${drive?.opening.driveCode || test.driveId} · ${test.title}`, 'Test published and shared with registered students.');
-                                                                            setAuditLogs((prev)=>[
-                                                                                    log,
-                                                                                    ...prev
-                                                                                ]);
+                                                                        }
+                                                                        if (backendOnline) {
+                                                                            await fetch('/api/tests', {
+                                                                                method: 'PATCH',
+                                                                                headers: {
+                                                                                    'Content-Type': 'application/json'
+                                                                                },
+                                                                                body: JSON.stringify({
+                                                                                    testId: test.id,
+                                                                                    updates: {
+                                                                                        sharedWithStudents: nextShared
+                                                                                    },
+                                                                                    auditLog: log
+                                                                                })
+                                                                            }).catch(()=>{});
                                                                         }
                                                                     },
-                                                                    className: `px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${test.sharedWithStudents ? 'bg-emerald-50 dark:bg-[#34D562]/15 text-emerald-700 dark:text-[#34D562] border border-emerald-200 dark:border-[#34D562]/35' : 'bg-emerald-600 hover:bg-emerald-700 dark:bg-[#34D562] dark:text-[#050505] text-white'}`,
-                                                                    children: test.sharedWithStudents ? 'Shared with Students' : 'Share with Students'
-                                                                }, void 0, false, {
+                                                                    title: test.sharedWithStudents ? 'Click to mark as Not Shared with Students' : 'Click to mark as Shared with Students',
+                                                                    className: `inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${test.sharedWithStudents ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs' : 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/35'}`,
+                                                                    children: [
+                                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                            className: `w-2 h-2 rounded-full ${test.sharedWithStudents ? 'bg-white' : 'bg-amber-500'}`
+                                                                        }, void 0, false, {
+                                                                            fileName: "[project]/src/App.tsx",
+                                                                            lineNumber: 2735,
+                                                                            columnNumber: 33
+                                                                        }, this),
+                                                                        test.sharedWithStudents ? 'Shared with Students' : 'Not Shared with Students'
+                                                                    ]
+                                                                }, void 0, true, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 2409,
+                                                                    lineNumber: 2685,
                                                                     columnNumber: 31
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/App.tsx",
-                                                            lineNumber: 2394,
+                                                            lineNumber: 2600,
                                                             columnNumber: 27
                                                         }, this)
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 2372,
+                                                        lineNumber: 2576,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, test.id, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 2305,
+                                                lineNumber: 2496,
                                                 columnNumber: 21
                                             }, this);
                                         })
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 2274,
+                                        lineNumber: 2465,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 2251,
+                                lineNumber: 2442,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'users' && role === 'admin' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4350,10 +4716,10 @@ function App() {
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
                                                 className: "text-sm font-semibold text-amber-800 dark:text-amber-300",
-                                                children: "Pending Manager Unmask Requests"
+                                                children: "Pending Unmask Requests (Head of Institute & TPO)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 2459,
+                                                lineNumber: 2760,
                                                 columnNumber: 19
                                             }, this),
                                             unmaskRequests.filter((r)=>r.status === 'Pending').map((req)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4370,7 +4736,7 @@ function App() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 2470,
+                                                                    lineNumber: 2771,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4378,13 +4744,13 @@ function App() {
                                                                     children: req.reason
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 2473,
+                                                                    lineNumber: 2774,
                                                                     columnNumber: 27
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/App.tsx",
-                                                            lineNumber: 2469,
+                                                            lineNumber: 2770,
                                                             columnNumber: 25
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4396,7 +4762,7 @@ function App() {
                                                                     children: "Approve (Level 1)"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 2476,
+                                                                    lineNumber: 2777,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -4405,42 +4771,151 @@ function App() {
                                                                     children: "Reject"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/App.tsx",
-                                                                    lineNumber: 2482,
+                                                                    lineNumber: 2783,
                                                                     columnNumber: 27
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/App.tsx",
-                                                            lineNumber: 2475,
+                                                            lineNumber: 2776,
                                                             columnNumber: 25
                                                         }, this)
                                                     ]
                                                 }, req.id, true, {
                                                     fileName: "[project]/src/App.tsx",
-                                                    lineNumber: 2465,
+                                                    lineNumber: 2766,
                                                     columnNumber: 23
                                                 }, this))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 2458,
+                                        lineNumber: 2759,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$AuthAndUsersModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["UserManagementView"], {
                                         users: users,
-                                        onToggleStatus: (userId)=>setUsers((prev)=>prev.map((u)=>u.id === userId ? {
+                                        colleges: colleges,
+                                        onToggleStatus: async (userId)=>{
+                                            const target = users.find((u)=>u.id === userId);
+                                            if (!target) return;
+                                            const nextStatus = target.status === 'Active' ? 'Suspended' : 'Active';
+                                            setUsers((prev)=>prev.map((u)=>u.id === userId ? {
                                                         ...u,
-                                                        status: u.status === 'Active' ? 'Suspended' : 'Active'
-                                                    } : u))
+                                                        status: nextStatus
+                                                    } : u));
+                                            const log = buildAuditEntry(nextStatus === 'Suspended' ? 'Suspended User Account' : 'Activated User Account', target.email, `Admin changed status for ${target.name} (${target.subRole || target.role}) to ${nextStatus}.`);
+                                            setAuditLogs((prev)=>[
+                                                    log,
+                                                    ...prev
+                                                ]);
+                                            if (backendOnline) {
+                                                await fetch('/api/users', {
+                                                    method: 'PATCH',
+                                                    headers: {
+                                                        'Content-Type': 'application/json'
+                                                    },
+                                                    body: JSON.stringify({
+                                                        actorRole: role,
+                                                        userId,
+                                                        updates: {
+                                                            status: nextStatus
+                                                        },
+                                                        auditLog: log
+                                                    })
+                                                }).catch(()=>{});
+                                            }
+                                        },
+                                        onCreateUser: async (newUser)=>{
+                                            const emailLower = newUser.email.toLowerCase();
+                                            if (users.some((u)=>u.email.toLowerCase() === emailLower)) {
+                                                return {
+                                                    ok: false,
+                                                    error: 'An account with this email already exists.'
+                                                };
+                                            }
+                                            const created = {
+                                                ...newUser,
+                                                id: `usr-${Date.now()}`,
+                                                email: emailLower
+                                            };
+                                            const log = buildAuditEntry('Created Portal User', created.email, `Admin created ${created.subRole || created.role} account for ${created.name}.`);
+                                            if (backendOnline) {
+                                                try {
+                                                    const res = await fetch('/api/users', {
+                                                        method: 'POST',
+                                                        headers: {
+                                                            'Content-Type': 'application/json'
+                                                        },
+                                                        body: JSON.stringify({
+                                                            actorRole: role,
+                                                            user: created,
+                                                            auditLog: log
+                                                        })
+                                                    });
+                                                    const data = await res.json();
+                                                    if (!res.ok) {
+                                                        return {
+                                                            ok: false,
+                                                            error: data.error || 'Failed to create user.'
+                                                        };
+                                                    }
+                                                    setUsers(data.users);
+                                                    setAuditLogs(data.auditLogs);
+                                                    return {
+                                                        ok: true
+                                                    };
+                                                } catch  {
+                                                // fallback to local state below
+                                                }
+                                            }
+                                            setUsers((prev)=>[
+                                                    ...prev,
+                                                    created
+                                                ]);
+                                            setAuditLogs((prev)=>[
+                                                    log,
+                                                    ...prev
+                                                ]);
+                                            return {
+                                                ok: true
+                                            };
+                                        },
+                                        onUpdateUserPermissions: async (userId, updates)=>{
+                                            const target = users.find((u)=>u.id === userId);
+                                            if (!target) return;
+                                            const log = buildAuditEntry('Updated User Permissions', target.email, `Admin updated permissions & college scope for ${target.name} (${target.subRole || target.role}).`);
+                                            setUsers((prev)=>prev.map((u)=>u.id === userId ? {
+                                                        ...u,
+                                                        ...updates
+                                                    } : u));
+                                            setAuditLogs((prev)=>[
+                                                    log,
+                                                    ...prev
+                                                ]);
+                                            if (backendOnline) {
+                                                await fetch('/api/users', {
+                                                    method: 'PATCH',
+                                                    headers: {
+                                                        'Content-Type': 'application/json'
+                                                    },
+                                                    body: JSON.stringify({
+                                                        actorRole: role,
+                                                        userId,
+                                                        updates,
+                                                        auditLog: log
+                                                    })
+                                                }).catch(()=>{});
+                                            }
+                                        }
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 2493,
+                                        lineNumber: 2794,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 2456,
+                                lineNumber: 2757,
                                 columnNumber: 13
                             }, this),
                             activeNav === 'audit' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
@@ -4454,7 +4929,7 @@ function App() {
                                                 children: "Institutional Transparency & Audit Ledger"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 2512,
+                                                lineNumber: 2888,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -4462,13 +4937,13 @@ function App() {
                                                 children: "Immutable log of Admin unmasking, verification badge changes, screening test publications, and TPO student removals."
                                             }, void 0, false, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 2515,
+                                                lineNumber: 2891,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 2511,
+                                        lineNumber: 2887,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4486,7 +4961,7 @@ function App() {
                                                                         role: log.actorRole
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2525,
+                                                                        lineNumber: 2901,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4494,7 +4969,7 @@ function App() {
                                                                         children: log.action
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2526,
+                                                                        lineNumber: 2902,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4502,7 +4977,7 @@ function App() {
                                                                         children: "·"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2527,
+                                                                        lineNumber: 2903,
                                                                         columnNumber: 25
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4510,13 +4985,13 @@ function App() {
                                                                         children: log.target
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2528,
+                                                                        lineNumber: 2904,
                                                                         columnNumber: 25
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2524,
+                                                                lineNumber: 2900,
                                                                 columnNumber: 23
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -4524,7 +4999,7 @@ function App() {
                                                                 children: log.details
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2530,
+                                                                lineNumber: 2906,
                                                                 columnNumber: 23
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4536,19 +5011,19 @@ function App() {
                                                                         children: log.actorName
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/App.tsx",
-                                                                        lineNumber: 2532,
+                                                                        lineNumber: 2908,
                                                                         columnNumber: 32
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/App.tsx",
-                                                                lineNumber: 2531,
+                                                                lineNumber: 2907,
                                                                 columnNumber: 23
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 2523,
+                                                        lineNumber: 2899,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4556,36 +5031,36 @@ function App() {
                                                         children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["formatDateShort"])(log.timestamp)
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/App.tsx",
-                                                        lineNumber: 2535,
+                                                        lineNumber: 2911,
                                                         columnNumber: 21
                                                     }, this)
                                                 ]
                                             }, log.id, true, {
                                                 fileName: "[project]/src/App.tsx",
-                                                lineNumber: 2522,
+                                                lineNumber: 2898,
                                                 columnNumber: 19
                                             }, this))
                                     }, void 0, false, {
                                         fileName: "[project]/src/App.tsx",
-                                        lineNumber: 2520,
+                                        lineNumber: 2896,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/App.tsx",
-                                lineNumber: 2510,
+                                lineNumber: 2886,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/App.tsx",
-                        lineNumber: 1149,
+                        lineNumber: 1250,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 992,
+                lineNumber: 1093,
                 columnNumber: 7
             }, this),
             selectedDrive && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$DriveDetailDrawer$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["DriveDetailDrawer"], {
@@ -4614,10 +5089,12 @@ function App() {
                 },
                 onSetMaskLevel: handleSetMaskLevel,
                 onRequestUnmask: handleRequestUnmask,
+                canRequestUnmask: currentUser.permissions?.canRequestUnmask,
                 onUpdateBadge: handleUpdateBadge,
                 onToggleVerificationCheck: handleToggleVerificationCheck,
                 onRegisterStudent: handleRegisterStudent,
                 onRemoveStudentByTpo: handleRemoveStudentByTpo,
+                onShortlistStudent: (appId)=>handleUpdateStudentStatus(appId, 'Shortlisted'),
                 onOpenTestRunner: (testId, driveId)=>setActiveTestRunner({
                         testId,
                         driveId
@@ -4628,7 +5105,7 @@ function App() {
                 }
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 2548,
+                lineNumber: 2924,
                 columnNumber: 9
             }, this),
             showRegisterModal && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$CompanyRegistrationModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CompanyRegistrationModal"], {
@@ -4637,7 +5114,7 @@ function App() {
                 existingCount: drives.length
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 2589,
+                lineNumber: 2967,
                 columnNumber: 9
             }, this),
             showTestBuilder && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ScreeningTestBuilderModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["ScreeningTestBuilderModal"], {
@@ -4649,20 +5126,27 @@ function App() {
                 onSaveTest: handleSaveScreeningTest
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 2597,
+                lineNumber: 2975,
                 columnNumber: 9
             }, this),
-            activeTestRunner && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ScreeningTestRunnerModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["ScreeningTestRunnerModal"], {
-                test: screeningTests.find((t)=>t.id === activeTestRunner.testId),
-                driveId: activeTestRunner.driveId,
-                companyName: drives.find((d)=>d.id === activeTestRunner.driveId)?.company.brandName || '',
-                onClose: ()=>setActiveTestRunner(null),
-                onComplete: handleCompleteTest
-            }, void 0, false, {
-                fileName: "[project]/src/App.tsx",
-                lineNumber: 2614,
-                columnNumber: 9
-            }, this),
+            activeTestRunner && (()=>{
+                const runnerDrive = drives.find((d)=>d.id === activeTestRunner.driveId);
+                const runnerTest = screeningTests.find((t)=>t.id === activeTestRunner.testId);
+                if (!runnerTest) return null;
+                return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ScreeningTestRunnerModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["ScreeningTestRunnerModal"], {
+                    test: runnerTest,
+                    driveId: activeTestRunner.driveId,
+                    companyName: runnerDrive ? runnerDrive.isDisplayedToTpo || applications.some((a)=>a.driveId === runnerDrive.id && a.studentId === studentProfile.id) ? runnerDrive.company.brandName : runnerDrive.maskedAlias : 'Partner Company',
+                    driveCode: runnerDrive?.opening.driveCode,
+                    roleTitle: runnerDrive?.opening.roleTitle,
+                    onClose: ()=>setActiveTestRunner(null),
+                    onComplete: handleCompleteTest
+                }, void 0, false, {
+                    fileName: "[project]/src/App.tsx",
+                    lineNumber: 2996,
+                    columnNumber: 11
+                }, this);
+            })(),
             showTpoModal && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$TpoProfileModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["TpoProfileModal"], {
                 profile: tpoProfile,
                 onSave: async (updated)=>{
@@ -4681,7 +5165,7 @@ function App() {
                 onClose: ()=>setShowTpoModal(false)
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 2626,
+                lineNumber: 3018,
                 columnNumber: 9
             }, this),
             showEnrollStudentModal && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$StudentModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["EnrollStudentModal"], {
@@ -4691,7 +5175,7 @@ function App() {
                 onEnroll: handleEnrollStudent
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 2650,
+                lineNumber: 3042,
                 columnNumber: 9
             }, this),
             selectedStudentApp && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$StudentModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["StudentDetailModal"], {
@@ -4704,7 +5188,7 @@ function App() {
                 onClose: ()=>setSelectedStudentApp(null)
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 2659,
+                lineNumber: 3051,
                 columnNumber: 9
             }, this),
             showLoginModal && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$AuthAndUsersModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["LoginModal"], {
@@ -4714,7 +5198,7 @@ function App() {
                 onClose: ()=>setShowLoginModal(false)
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 2674,
+                lineNumber: 3066,
                 columnNumber: 9
             }, this),
             showCsvImportModal && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$CsvImportModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CsvImportModal"], {
@@ -4735,17 +5219,17 @@ function App() {
                 }
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 2683,
+                lineNumber: 3075,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/App.tsx",
-        lineNumber: 928,
+        lineNumber: 1029,
         columnNumber: 5
     }, this);
 }
-_s(App, "Av+SkBGbtq48ogsjWRC26TYI2tY=");
+_s(App, "0z25enUr0SASa7uMO18F8wdC2xs=");
 _c = App;
 const __TURBOPACK__default__export__ = App;
 var _c;

@@ -61,6 +61,7 @@ import type {
   PortalNotification,
   RemovalReasonCategory,
   Role,
+  RolePermissions,
   ScreeningTest,
   StudentApplication,
   StudentProfile,
@@ -185,6 +186,7 @@ export function App() {
   const [badgeFilter, setBadgeFilter] = useState<'all' | VerificationBadge>('all');
   const [studentStatusFilter, setStudentStatusFilter] = useState<'all' | ApplicationStatus>('all');
   const [studentCollegeFilter, setStudentCollegeFilter] = useState<string>('all');
+  const [studentDriveFilter, setStudentDriveFilter] = useState<string>('all');
 
   const [selectedDriveId, setSelectedDriveId] = useState<string | null>(null);
   const [drawerInitialTab, setDrawerInitialTab] = useState<
@@ -346,30 +348,62 @@ export function App() {
     }
   };
 
-  const handleRequestUnmask = (driveId: string, reason: string) => {
+  const handleRequestUnmask = async (driveId: string, reason: string) => {
+    if (!currentUser) return;
+    const isOM =
+      role === 'manager' &&
+      (currentUser.subRole === 'Operation Manager' || currentUser.subRole === 'OM');
+    const allowed =
+      (role === 'tpo' || (role === 'manager' && !isOM)) &&
+      (currentUser.permissions?.canRequestUnmask ?? true);
+    if (!allowed) return;
+
     const target = drives.find((d) => d.id === driveId);
     if (!target) return;
+    const roleLabel = currentUser.subRole || role.toUpperCase();
     const req: UnmaskRequest = {
       id: `unmask-${Date.now()}`,
       driveId,
       driveCode: target.opening.driveCode,
-      requestedBy: `Sneha Iyer (${managerSubRole})`,
+      requestedBy: `${currentUser.name} (${roleLabel})`,
       reason,
       status: 'Pending',
       createdAt: new Date().toISOString(),
     };
-    setUnmaskRequests((prev) => [req, ...prev]);
-    pushNotification(
-      'admin',
-      `Unmask Request · ${target.opening.driveCode}`,
-      `${req.requestedBy} requested TPO unmask: ${reason}`
-    );
     const log = buildAuditEntry(
       'Requested Company Unmask',
       `${target.opening.driveCode}`,
-      `Manager requested Admin unmask: ${reason}`
+      `${req.requestedBy} requested Admin unmask: ${reason}`
     );
+    const notif = {
+      id: `notif-${Date.now()}`,
+      targetRole: 'admin' as const,
+      title: `Unmask Request · ${target.opening.driveCode}`,
+      message: `${req.requestedBy} requested TPO unmask: ${reason}`,
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    setUnmaskRequests((prev) => [req, ...prev]);
+    setNotifications((prev) => [notif, ...prev]);
     setAuditLogs((prev) => [log, ...prev]);
+
+    if (backendOnline) {
+      await fetch('/api/unmask-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          driveId,
+          reason,
+          requesterRole: role,
+          requesterSubRole: currentUser.subRole,
+          requesterName: currentUser.name,
+          request: req,
+          notification: notif,
+          auditLog: log,
+        }),
+      }).catch(() => {});
+    }
   };
 
   const handleResolveUnmaskRequest = async (reqId: string, approve: boolean) => {
@@ -384,9 +418,24 @@ export function App() {
       const log = buildAuditEntry(
         'Rejected Unmask Request',
         req.driveCode,
-        `Admin rejected Manager unmask request from ${req.requestedBy}.`
+        `Admin rejected unmask request from ${req.requestedBy}.`
       );
       setAuditLogs((prev) => [log, ...prev]);
+      if (backendOnline) {
+        await fetch('/api/unmask-requests', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reqId, approve: false, actorRole: role, auditLog: log }),
+        }).catch(() => {});
+      }
+      return;
+    }
+    if (backendOnline) {
+      await fetch('/api/unmask-requests', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reqId, approve: true, actorRole: role }),
+      }).catch(() => {});
     }
   };
 
@@ -530,6 +579,7 @@ export function App() {
   const handleUpdateStudentStatus = async (appId: string, newStatus: ApplicationStatus) => {
     const app = applications.find((a) => a.id === appId);
     if (!app) return;
+    const drive = drives.find((d) => d.id === app.driveId);
     const log = buildAuditEntry(
       `Updated Candidate Stage to ${newStatus}`,
       `${app.studentName} (${app.rollNo})`,
@@ -539,6 +589,19 @@ export function App() {
       prev.map((a) => (a.id === appId ? { ...a, status: newStatus } : a))
     );
     setAuditLogs((prev) => [log, ...prev]);
+    if (newStatus === 'Shortlisted') {
+      const compLabel = drive?.company.brandName || drive?.maskedAlias || 'Hiring Partner';
+      pushNotification(
+        'tpo',
+        `Shortlist Published · ${drive?.opening.driveCode || ''}`,
+        `${app.studentName} (${app.collegeName}) has been shortlisted by ${compLabel}.`
+      );
+      pushNotification(
+        'student',
+        `You are Shortlisted! · ${compLabel}`,
+        `Congratulations ${app.studentName}! You have been shortlisted for ${drive?.opening.roleTitle || 'the drive'}.`
+      );
+    }
     if (storageMode === 'api') {
       const ok = await portalApi.updateApplicationStatus(appId, newStatus, app.screeningScore, log);
       setBackendOnline(ok);
@@ -605,26 +668,61 @@ export function App() {
     }
   };
 
-  const handleCompleteTest = async (driveId: string, scorePct: number, passed: boolean) => {
+  const handleCompleteTest = async (
+    driveId: string,
+    scorePct: number,
+    passed: boolean,
+    proctoring?: {
+      totalViolations: number;
+      tabWarnings: number;
+      voiceWarnings: number;
+      fullscreenWarnings: number;
+      violationLogs: string[];
+    }
+  ) => {
     const app = applications.find(
-      (a) => a.driveId === driveId && a.studentId === CURRENT_STUDENT_PROFILE.id
+      (a) => a.driveId === driveId && a.studentId === studentProfile.id
     );
     if (!app) return;
     const newStatus: ApplicationStatus = passed ? 'Screening Passed' : 'Screening Failed';
     const drive = drives.find((d) => d.id === driveId);
+    const warningsSummary = proctoring
+      ? ` · Proctoring Warnings: ${proctoring.totalViolations} (Tab: ${proctoring.tabWarnings}, Voice dB: ${proctoring.voiceWarnings}, ExitFS: ${proctoring.fullscreenWarnings})`
+      : '';
     const log = buildAuditEntry(
       passed ? 'Passed Screening Test' : 'Completed Screening Test',
-      `${CURRENT_STUDENT_PROFILE.name} · ${drive?.opening.driveCode || driveId}`,
-      `Scored ${scorePct}% (${passed ? 'Passed' : 'Below Cutoff'}).`
+      `${studentProfile.name} · ${drive?.opening.driveCode || driveId}`,
+      `Scored ${scorePct}% (${passed ? 'Passed' : 'Below Cutoff'})${warningsSummary}.`
     );
     setApplications((prev) =>
       prev.map((a) =>
-        a.id === app.id ? { ...a, screeningScore: scorePct, status: newStatus } : a
+        a.id === app.id
+          ? {
+              ...a,
+              screeningScore: scorePct,
+              status: newStatus,
+              ...(proctoring
+                ? {
+                    proctoringViolations: proctoring.totalViolations,
+                    tabWarnings: proctoring.tabWarnings,
+                    voiceWarnings: proctoring.voiceWarnings,
+                    fullscreenWarnings: proctoring.fullscreenWarnings,
+                    violationLogs: proctoring.violationLogs,
+                  }
+                : {}),
+            }
+          : a
       )
     );
     setAuditLogs((prev) => [log, ...prev]);
     if (storageMode === 'api') {
-      const ok = await portalApi.updateApplicationStatus(app.id, newStatus, scorePct, log);
+      const ok = await portalApi.updateApplicationStatus(
+        app.id,
+        newStatus,
+        scorePct,
+        log,
+        proctoring
+      );
       setBackendOnline(ok);
     }
   };
@@ -677,11 +775,13 @@ export function App() {
 
   const filteredApplications = useMemo(() => {
     return applications.filter((a) => {
+      if (role === 'tpo' && a.collegeName !== tpoProfile.collegeName) return false;
       if (studentStatusFilter !== 'all' && a.status !== studentStatusFilter) return false;
       if (studentCollegeFilter !== 'all' && a.collegeName !== studentCollegeFilter) return false;
+      if (studentDriveFilter !== 'all' && a.driveId !== studentDriveFilter) return false;
       return true;
     });
-  }, [applications, studentStatusFilter, studentCollegeFilter]);
+  }, [applications, role, tpoProfile.collegeName, studentStatusFilter, studentCollegeFilter, studentDriveFilter]);
 
   const selectedDrive = drives.find((d) => d.id === selectedDriveId) || null;
   const pocAllowed = canViewCompanyPoC(role);
@@ -850,6 +950,7 @@ export function App() {
               canAddStudents: true,
               canRemoveStudents: true,
               canVerifyBacklogs: true,
+              canRequestUnmask: true,
               canViewUnmaskedCompanies: false,
               canExportReports: true,
             },
@@ -1174,6 +1275,7 @@ export function App() {
                 tpoProfile={tpoProfile}
                 drives={drives.filter((d) => d.approvalStatus !== 'Pending' && d.approvalStatus !== 'Rejected')}
                 applications={applications.filter((a) => a.collegeName === tpoProfile.collegeName)}
+                screeningTests={screeningTests}
                 onInspectDrive={(id) => setSelectedDriveId(id)}
                 onVerifyDriveForStudents={(driveId) => {
                   const target = drives.find((d) => d.id === driveId);
@@ -1228,6 +1330,7 @@ export function App() {
                     canAddStudents: true,
                     canRemoveStudents: true,
                     canVerifyBacklogs: true,
+                    canRequestUnmask: true,
                     canViewUnmaskedCompanies: false,
                     canExportReports: true,
                   },
@@ -1265,11 +1368,16 @@ export function App() {
                 setUsers((prev) =>
                   prev.map((u) => {
                     if (u.id !== userId) return u;
-                    const curr = u.permissions || {
+                    const isOM =
+                      u.role === 'manager' &&
+                      (u.subRole === 'Operation Manager' || u.subRole === 'OM');
+                    if (isOM && key === 'canRequestUnmask') return u;
+                    const curr: RolePermissions = u.permissions || {
                       canAddStudents: true,
                       canRemoveStudents: u.role === 'tpo',
                       canVerifyBacklogs: true,
-                      canViewUnmaskedCompanies: u.role === 'manager',
+                      canRequestUnmask: !isOM && (u.role === 'tpo' || u.role === 'manager'),
+                      canViewUnmaskedCompanies: u.role === 'manager' && !isOM,
                       canExportReports: true,
                     };
                     return { ...u, permissions: { ...curr, [key]: !curr[key] } };
@@ -2032,6 +2140,18 @@ export function App() {
                       </select>
                     )}
                     <select
+                      value={studentDriveFilter}
+                      onChange={(e) => setStudentDriveFilter(e.target.value)}
+                      className="bg-white dark:bg-[#090B10] text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-[#262E3D] rounded-lg px-3 py-1.5 text-xs font-semibold max-w-[230px]"
+                    >
+                      <option value="all">All Companies / Drives</option>
+                      {drives.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.opening.driveCode} — {getDisplayCompanyName(d, role, applications, studentProfile.id, currentUser?.subRole)}
+                        </option>
+                      ))}
+                    </select>
+                    <select
                       value={studentStatusFilter}
                       onChange={(e) =>
                         setStudentStatusFilter(e.target.value as 'all' | ApplicationStatus)
@@ -2072,6 +2192,53 @@ export function App() {
                     )}
                   </div>
                 </div>
+
+                {role === 'tpo' && (
+                  <div className="px-5 py-3.5 bg-slate-50/90 dark:bg-[#0D111A] border-b border-slate-200 dark:border-[#1E2430]">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+                      Company-Wise Shortlisting Status · {tpoProfile.collegeName}
+                    </div>
+                    <div className="flex flex-wrap gap-2.5">
+                      {drives.map((d) => {
+                        const myApps = applications.filter(
+                          (a) => a.driveId === d.id && a.collegeName === tpoProfile.collegeName
+                        );
+                        if (myApps.length === 0) return null;
+                        const shortlisted = myApps.filter(
+                          (a) => a.status === 'Shortlisted' || a.status === 'Interviewing'
+                        ).length;
+                        const offered = myApps.filter((a) => a.status === 'Offered').length;
+                        const active = studentDriveFilter === d.id;
+                        return (
+                          <button
+                            key={d.id}
+                            type="button"
+                            onClick={() => setStudentDriveFilter(active ? 'all' : d.id)}
+                            className={`px-3 py-2 rounded-xl border text-left text-xs cursor-pointer transition-colors ${
+                              active
+                                ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-400 text-emerald-950 dark:text-white'
+                                : 'bg-white dark:bg-[#111622] border-slate-200 dark:border-slate-800 hover:border-emerald-300'
+                            }`}
+                          >
+                            <div className="font-bold text-slate-900 dark:text-white">
+                              {getDisplayCompanyName(d, role, applications, studentProfile.id, currentUser?.subRole)}
+                            </div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 font-mono">
+                              {myApps.length} Applied ·{' '}
+                              <span className="text-indigo-700 dark:text-indigo-300 font-semibold">
+                                {shortlisted} Shortlisted
+                              </span>{' '}
+                              ·{' '}
+                              <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                                {offered} Offered
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
@@ -2145,7 +2312,31 @@ export function App() {
                               {app.branch} · {app.cgpa}
                             </td>
                             <td className="py-4 px-4 font-mono text-sm text-slate-800 dark:text-slate-200 font-medium whitespace-nowrap">
-                              {app.screeningScore !== undefined ? `${app.screeningScore}%` : '—'}
+                              {(() => {
+                                const driveTest = screeningTests.find((t) => t.driveId === app.driveId);
+                                const canSeeScore =
+                                  role === 'admin' ||
+                                  role === 'company' ||
+                                  Boolean(driveTest?.scoresPublished);
+                                if (app.screeningScore === undefined) return <div>—</div>;
+                                if (!canSeeScore) {
+                                  return (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                                      Pending Release
+                                    </span>
+                                  );
+                                }
+                                return <div>{app.screeningScore}%</div>;
+                              })()}
+                              {((app.proctoringViolations ?? app.tabWarnings ?? 0) > 0) && (
+                                <div
+                                  title={(app.violationLogs || []).join('\n')}
+                                  className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-[10px] font-semibold text-rose-700 dark:text-rose-300"
+                                >
+                                  ⚠ {app.proctoringViolations ?? app.tabWarnings} Proctor Warn
+                                  {(app.voiceWarnings ?? 0) > 0 ? ` (${app.voiceWarnings} dB)` : ''}
+                                </div>
+                              )}
                             </td>
                             <td className="py-4 px-4">
                               <ApplicationStatusPill status={app.status} />
@@ -2304,40 +2495,53 @@ export function App() {
                   return (
                     <div
                       key={test.id}
-                      className="bg-white dark:bg-[#11141C] border border-slate-200 dark:border-[#262E40] rounded-xl p-6 flex flex-col justify-between gap-5"
+                      className="bg-white dark:bg-[#11141C] border border-slate-200 dark:border-[#262E40] border-t-4 border-t-emerald-500 dark:border-t-[#34D562] rounded-2xl p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between gap-5"
                     >
                       <div className="space-y-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-                            {drive?.opening.driveCode}
-                          </span>
-                          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+                              {drive?.opening.driveCode || test.driveId}
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-[11px] font-semibold">
+                              <ShieldCheck className="w-3 h-3" /> Fullscreen + Mic dB
+                            </span>
+                          </div>
+                          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                             {drive?.opening.roleTitle}
                           </span>
                         </div>
 
                         <div>
                           <h3 className="text-base font-bold text-slate-900 dark:text-white">{test.title}</h3>
-                          <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">{companyLabel}</p>
+                          <p className="text-sm font-semibold text-emerald-700 dark:text-[#34D562] mt-0.5">
+                            {companyLabel}
+                          </p>
                         </div>
 
-                        {/* 3-Cell Assessment Spec Strip */}
+                        {/* 3-Cell Colorful Assessment Spec Strip */}
                         <div className="grid grid-cols-3 gap-3">
-                          <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]">
-                            <div className="text-[11px] text-slate-500 dark:text-slate-300">Questions</div>
-                            <div className="font-mono text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                          <div className="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30">
+                            <div className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+                              Questions
+                            </div>
+                            <div className="font-mono text-sm font-bold text-indigo-950 dark:text-white mt-0.5">
                               {test.questions.length} MCQs
                             </div>
                           </div>
-                          <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]">
-                            <div className="text-[11px] text-slate-500 dark:text-slate-300">Duration</div>
-                            <div className="font-mono text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                          <div className="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30">
+                            <div className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                              Duration
+                            </div>
+                            <div className="font-mono text-sm font-bold text-amber-950 dark:text-white mt-0.5">
                               {test.durationMinutes} mins
                             </div>
                           </div>
-                          <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]">
-                            <div className="text-[11px] text-slate-500 dark:text-slate-300">Pass Cutoff</div>
-                            <div className="font-mono text-sm font-bold text-amber-700 dark:text-[#F3D27A] mt-0.5">
+                          <div className="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
+                            <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                              Pass Cutoff
+                            </div>
+                            <div className="font-mono text-sm font-bold text-emerald-900 dark:text-[#34D562] mt-0.5">
                               {test.passingPercentage}%
                             </div>
                           </div>
@@ -2349,7 +2553,7 @@ export function App() {
                             {topics.map((t) => (
                               <span
                                 key={t}
-                                className="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#090B10] border border-slate-200 dark:border-[#262E40] text-slate-700 dark:text-slate-200"
+                                className="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-200 font-medium"
                               >
                                 {t}
                               </span>
@@ -2376,16 +2580,18 @@ export function App() {
                               onClick={() =>
                                 setActiveTestRunner({ testId: test.id, driveId: test.driveId })
                               }
-                              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#34D562] dark:hover:bg-[#28B852] text-white dark:text-[#050505] text-xs font-semibold cursor-pointer"
+                              className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-xs cursor-pointer"
                             >
                               {studentApp.screeningScore !== undefined
-                                ? `Retake (Score: ${studentApp.screeningScore}%)`
-                                : 'Take Screening Test'}
+                                ? test.scoresPublished
+                                  ? `Retake Full-Screen Test (Score: ${studentApp.screeningScore}%)`
+                                  : 'Submitted · Score Pending Release (Retake)'
+                                : 'Start Full-Screen Test'}
                             </button>
                           ) : (
                             <button
                               onClick={() => handleRegisterStudent(test.driveId)}
-                              className="px-4 py-2 rounded-lg border border-amber-300 dark:border-[#D4AF37]/40 bg-amber-50 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3D27A] text-xs font-semibold cursor-pointer"
+                              className="px-4 py-2 rounded-xl border border-amber-300 dark:border-[#D4AF37]/40 bg-amber-50 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3D27A] text-xs font-semibold cursor-pointer"
                             >
                               Register to Unlock Test
                             </button>
@@ -2399,15 +2605,85 @@ export function App() {
                                   setSelectedDriveId(drive.id);
                                 }
                               }}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-[#2D364C] bg-white dark:bg-[#1A2030] hover:bg-slate-50 dark:hover:bg-[#222A3E] text-xs font-semibold text-slate-800 dark:text-white cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
                             >
-                              <FileCheck2 className="w-3.5 h-3.5 text-amber-600 dark:text-[#D4AF37]" /> View
-                              Questions &amp; Drive
+                              <FileCheck2 className="w-3.5 h-3.5" /> View Questions &amp; Drive
                             </button>
+                            {(role === 'admin' || role === 'company' || role === 'manager') && (
+                              <button
+                                onClick={async () => {
+                                  setScreeningTests((prev) => prev.filter((t) => t.id !== test.id));
+                                  const log = buildAuditEntry(
+                                    'Deleted Screening Test',
+                                    `${test.title}`,
+                                    `Removed screening assessment for ${drive?.opening.driveCode || test.driveId}.`
+                                  );
+                                  setAuditLogs((prev) => [log, ...prev]);
+                                  if (backendOnline) {
+                                    await fetch(`/api/tests?id=${encodeURIComponent(test.id)}`, {
+                                      method: 'DELETE',
+                                    }).catch(() => {});
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-semibold cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                            )}
 
+                            {(role === 'company' || role === 'admin') && (
+                              <button
+                                onClick={async () => {
+                                  const nextPub = !test.scoresPublished;
+                                  setScreeningTests((prev) =>
+                                    prev.map((t) =>
+                                      t.id === test.id ? { ...t, scoresPublished: nextPub } : t
+                                    )
+                                  );
+                                  const log = buildAuditEntry(
+                                    nextPub ? 'Released Screening Scores' : 'Locked Screening Scores',
+                                    `${drive?.opening.driveCode || test.driveId} · ${test.title}`,
+                                    nextPub
+                                      ? 'Marks & percentages released to TPOs and Students.'
+                                      : 'Marks hidden from TPOs and Students (Company/Admin only).'
+                                  );
+                                  setAuditLogs((prev) => [log, ...prev]);
+                                  if (nextPub) {
+                                    pushNotification(
+                                      'tpo',
+                                      `Scores Released · ${drive?.opening.driveCode || ''}`,
+                                      `Screening marks for ${test.title} are now visible to TPOs and Students.`
+                                    );
+                                    pushNotification(
+                                      'student',
+                                      `Scores Released · ${drive?.opening.driveCode || ''}`,
+                                      `Your screening test marks for ${test.title} have been released.`
+                                    );
+                                  }
+                                  if (backendOnline) {
+                                    await fetch('/api/tests', {
+                                      method: 'PATCH',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({
+                                        testId: test.id,
+                                        updates: { scoresPublished: nextPub },
+                                        auditLog: log,
+                                      }),
+                                    }).catch(() => {});
+                                  }
+                                }}
+                                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                                  test.scoresPublished
+                                    ? 'bg-sky-600 hover:bg-sky-700 text-white shadow-xs'
+                                    : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700'
+                                }`}
+                              >
+                                {test.scoresPublished ? 'Scores Released' : 'Release Scores'}
+                              </button>
+                            )}
                             {(role === 'company' || role === 'manager' || role === 'admin') && (
                               <button
-                                onClick={() => {
+                                onClick={async () => {
                                   const nextShared = !test.sharedWithStudents;
                                   setScreeningTests((prev) =>
                                     prev.map((t) =>
@@ -2416,29 +2692,54 @@ export function App() {
                                         : t
                                     )
                                   );
+                                  const log = buildAuditEntry(
+                                    nextShared
+                                      ? 'Shared Screening Test with Students'
+                                      : 'Unshared Screening Test from Students',
+                                    `${drive?.opening.driveCode || test.driveId} · ${test.title}`,
+                                    nextShared
+                                      ? 'Test published and shared with registered students.'
+                                      : 'Test hidden from students (Not Shared with Students).'
+                                  );
+                                  setAuditLogs((prev) => [log, ...prev]);
                                   if (nextShared) {
                                     pushNotification(
                                       'student',
                                       `Screening Test Shared · ${drive?.opening.driveCode || ''}`,
                                       `${test.title} is now live for registered students.`
                                     );
-                                    const log = buildAuditEntry(
-                                      'Shared Screening Test with Students',
-                                      `${drive?.opening.driveCode || test.driveId} · ${test.title}`,
-                                      'Test published and shared with registered students.'
-                                    );
-                                    setAuditLogs((prev) => [log, ...prev]);
+                                  }
+                                  if (backendOnline) {
+                                    await fetch('/api/tests', {
+                                      method: 'PATCH',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({
+                                        testId: test.id,
+                                        updates: { sharedWithStudents: nextShared },
+                                        auditLog: log,
+                                      }),
+                                    }).catch(() => {});
                                   }
                                 }}
-                                className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                                title={
                                   test.sharedWithStudents
-                                    ? 'bg-emerald-50 dark:bg-[#34D562]/15 text-emerald-700 dark:text-[#34D562] border border-emerald-200 dark:border-[#34D562]/35'
-                                    : 'bg-emerald-600 hover:bg-emerald-700 dark:bg-[#34D562] dark:text-[#050505] text-white'
+                                    ? 'Click to mark as Not Shared with Students'
+                                    : 'Click to mark as Shared with Students'
+                                }
+                                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                                  test.sharedWithStudents
+                                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
+                                    : 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/35'
                                 }`}
                               >
+                                <span
+                                  className={`w-2 h-2 rounded-full ${
+                                    test.sharedWithStudents ? 'bg-white' : 'bg-amber-500'
+                                  }`}
+                                />
                                 {test.sharedWithStudents
                                   ? 'Shared with Students'
-                                  : 'Share with Students'}
+                                  : 'Not Shared with Students'}
                               </button>
                             )}
                           </>
@@ -2457,7 +2758,7 @@ export function App() {
               {unmaskRequests.some((r) => r.status === 'Pending') && (
                 <div className="bg-amber-50/70 dark:bg-[#0B0D10] border border-amber-300 dark:border-amber-500/35 rounded-xl p-5 space-y-3">
                   <h3 className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                    Pending Manager Unmask Requests
+                    Pending Unmask Requests (Head of Institute &amp; TPO)
                   </h3>
                   {unmaskRequests
                     .filter((r) => r.status === 'Pending')
@@ -2492,15 +2793,90 @@ export function App() {
               )}
               <UserManagementView
                 users={users}
-                onToggleStatus={(userId) =>
+                colleges={colleges}
+                onToggleStatus={async (userId) => {
+                  const target = users.find((u) => u.id === userId);
+                  if (!target) return;
+                  const nextStatus = target.status === 'Active' ? 'Suspended' : 'Active';
                   setUsers((prev) =>
-                    prev.map((u) =>
-                      u.id === userId
-                        ? { ...u, status: u.status === 'Active' ? 'Suspended' : 'Active' }
-                        : u
-                    )
-                  )
-                }
+                    prev.map((u) => (u.id === userId ? { ...u, status: nextStatus } : u))
+                  );
+                  const log = buildAuditEntry(
+                    nextStatus === 'Suspended' ? 'Suspended User Account' : 'Activated User Account',
+                    target.email,
+                    `Admin changed status for ${target.name} (${target.subRole || target.role}) to ${nextStatus}.`
+                  );
+                  setAuditLogs((prev) => [log, ...prev]);
+                  if (backendOnline) {
+                    await fetch('/api/users', {
+                      method: 'PATCH',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        actorRole: role,
+                        userId,
+                        updates: { status: nextStatus },
+                        auditLog: log,
+                      }),
+                    }).catch(() => {});
+                  }
+                }}
+                onCreateUser={async (newUser) => {
+                  const emailLower = newUser.email.toLowerCase();
+                  if (users.some((u) => u.email.toLowerCase() === emailLower)) {
+                    return { ok: false, error: 'An account with this email already exists.' };
+                  }
+                  const created: UserAccount = {
+                    ...newUser,
+                    id: `usr-${Date.now()}`,
+                    email: emailLower,
+                  };
+                  const log = buildAuditEntry(
+                    'Created Portal User',
+                    created.email,
+                    `Admin created ${created.subRole || created.role} account for ${created.name}.`
+                  );
+                  if (backendOnline) {
+                    try {
+                      const res = await fetch('/api/users', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ actorRole: role, user: created, auditLog: log }),
+                      });
+                      const data = await res.json();
+                      if (!res.ok) {
+                        return { ok: false, error: data.error || 'Failed to create user.' };
+                      }
+                      setUsers(data.users);
+                      setAuditLogs(data.auditLogs);
+                      return { ok: true };
+                    } catch {
+                      // fallback to local state below
+                    }
+                  }
+                  setUsers((prev) => [...prev, created]);
+                  setAuditLogs((prev) => [log, ...prev]);
+                  return { ok: true };
+                }}
+                onUpdateUserPermissions={async (userId, updates) => {
+                  const target = users.find((u) => u.id === userId);
+                  if (!target) return;
+                  const log = buildAuditEntry(
+                    'Updated User Permissions',
+                    target.email,
+                    `Admin updated permissions & college scope for ${target.name} (${target.subRole || target.role}).`
+                  );
+                  setUsers((prev) =>
+                    prev.map((u) => (u.id === userId ? { ...u, ...updates } : u))
+                  );
+                  setAuditLogs((prev) => [log, ...prev]);
+                  if (backendOnline) {
+                    await fetch('/api/users', {
+                      method: 'PATCH',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ actorRole: role, userId, updates, auditLog: log }),
+                    }).catch(() => {});
+                  }
+                }}
               />
             </div>
           )}
@@ -2573,10 +2949,12 @@ export function App() {
           }}
           onSetMaskLevel={handleSetMaskLevel}
           onRequestUnmask={handleRequestUnmask}
+          canRequestUnmask={currentUser.permissions?.canRequestUnmask}
           onUpdateBadge={handleUpdateBadge}
           onToggleVerificationCheck={handleToggleVerificationCheck}
           onRegisterStudent={handleRegisterStudent}
           onRemoveStudentByTpo={handleRemoveStudentByTpo}
+          onShortlistStudent={(appId) => handleUpdateStudentStatus(appId, 'Shortlisted')}
           onOpenTestRunner={(testId, driveId) => setActiveTestRunner({ testId, driveId })}
           onOpenTestBuilder={(driveId) => {
             setTestBuilderDriveId(driveId);
@@ -2610,17 +2988,31 @@ export function App() {
         />
       )}
 
-      {activeTestRunner && (
-        <ScreeningTestRunnerModal
-          test={screeningTests.find((t) => t.id === activeTestRunner.testId)!}
-          driveId={activeTestRunner.driveId}
-          companyName={
-            drives.find((d) => d.id === activeTestRunner.driveId)?.company.brandName || ''
-          }
-          onClose={() => setActiveTestRunner(null)}
-          onComplete={handleCompleteTest}
-        />
-      )}
+      {activeTestRunner && (() => {
+        const runnerDrive = drives.find((d) => d.id === activeTestRunner.driveId);
+        const runnerTest = screeningTests.find((t) => t.id === activeTestRunner.testId);
+        if (!runnerTest) return null;
+        return (
+          <ScreeningTestRunnerModal
+            test={runnerTest}
+            driveId={activeTestRunner.driveId}
+            companyName={
+              runnerDrive
+                ? runnerDrive.isDisplayedToTpo ||
+                  applications.some(
+                    (a) => a.driveId === runnerDrive.id && a.studentId === studentProfile.id
+                  )
+                  ? runnerDrive.company.brandName
+                  : runnerDrive.maskedAlias
+                : 'Partner Company'
+            }
+            driveCode={runnerDrive?.opening.driveCode}
+            roleTitle={runnerDrive?.opening.roleTitle}
+            onClose={() => setActiveTestRunner(null)}
+            onComplete={handleCompleteTest}
+          />
+        );
+      })()}
 
       {showTpoModal && (
         <TpoProfileModal

@@ -118,6 +118,7 @@ export const AdminGovernanceView: React.FC<AdminGovernanceViewProps> = ({
                 canAddStudents: true,
                 canRemoveStudents: staffRole === 'tpo',
                 canVerifyBacklogs: true,
+                canRequestUnmask: staffRole === 'tpo',
                 canViewUnmaskedCompanies: false,
                 canExportReports: true,
               },

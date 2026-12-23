@@ -13,9 +13,12 @@
   "/api/drives/[id]/visibility/route": "/api/drives/[id]/visibility",
   "/api/drives/route": "/api/drives",
   "/api/health/route": "/api/health",
+  "/api/question-bank/route": "/api/question-bank",
   "/api/reset/route": "/api/reset",
   "/api/students/route": "/api/students",
   "/api/tests/route": "/api/tests",
   "/api/tpo-profile/route": "/api/tpo-profile",
+  "/api/unmask-requests/route": "/api/unmask-requests",
+  "/api/users/route": "/api/users",
   "/page": "/"
 }

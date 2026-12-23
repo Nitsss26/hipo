@@ -40,6 +40,7 @@ const SEEDED_USER_ACCOUNTS = [
             canAddStudents: true,
             canRemoveStudents: true,
             canVerifyBacklogs: true,
+            canRequestUnmask: true,
             canViewUnmaskedCompanies: true,
             canExportReports: true
         }
@@ -62,6 +63,7 @@ const SEEDED_USER_ACCOUNTS = [
             canAddStudents: true,
             canRemoveStudents: true,
             canVerifyBacklogs: true,
+            canRequestUnmask: true,
             canViewUnmaskedCompanies: true,
             canExportReports: true
         }
@@ -84,6 +86,7 @@ const SEEDED_USER_ACCOUNTS = [
             canAddStudents: true,
             canRemoveStudents: true,
             canVerifyBacklogs: true,
+            canRequestUnmask: true,
             canViewUnmaskedCompanies: true,
             canExportReports: true
         }
@@ -104,6 +107,7 @@ const SEEDED_USER_ACCOUNTS = [
             canAddStudents: true,
             canRemoveStudents: false,
             canVerifyBacklogs: true,
+            canRequestUnmask: false,
             canViewUnmaskedCompanies: false,
             canExportReports: true
         }
@@ -124,6 +128,7 @@ const SEEDED_USER_ACCOUNTS = [
             canAddStudents: true,
             canRemoveStudents: false,
             canVerifyBacklogs: true,
+            canRequestUnmask: false,
             canViewUnmaskedCompanies: false,
             canExportReports: true
         }
@@ -144,6 +149,7 @@ const SEEDED_USER_ACCOUNTS = [
             canAddStudents: true,
             canRemoveStudents: true,
             canVerifyBacklogs: true,
+            canRequestUnmask: true,
             canViewUnmaskedCompanies: false,
             canExportReports: true
         }
@@ -164,6 +170,7 @@ const SEEDED_USER_ACCOUNTS = [
             canAddStudents: true,
             canRemoveStudents: false,
             canVerifyBacklogs: true,
+            canRequestUnmask: true,
             canViewUnmaskedCompanies: false,
             canExportReports: false
         }
@@ -184,6 +191,7 @@ const SEEDED_USER_ACCOUNTS = [
             canAddStudents: true,
             canRemoveStudents: true,
             canVerifyBacklogs: true,
+            canRequestUnmask: true,
             canViewUnmaskedCompanies: false,
             canExportReports: true
         }
@@ -204,6 +212,7 @@ const SEEDED_USER_ACCOUNTS = [
             canAddStudents: true,
             canRemoveStudents: true,
             canVerifyBacklogs: true,
+            canRequestUnmask: true,
             canViewUnmaskedCompanies: false,
             canExportReports: true
         }
@@ -399,6 +408,145 @@ const INITIAL_STUDENT_ROSTER = [
             'SQL',
             'Embedded C'
         ]
+    },
+    {
+        id: 'ros-6',
+        collegeCode: 'SGSU',
+        collegeName: 'SCOPE Global Skills University',
+        rollNo: '22SGSUCS011',
+        name: 'Aarav Chaturvedi',
+        fatherName: 'Manish Chaturvedi',
+        branch: 'CSE',
+        semester: 7,
+        cgpa: 8.91,
+        hasActiveBacklogs: false,
+        backlogs: 0,
+        backlogVerifiedByTpo: true,
+        backlogVerifiedByName: 'Prof. Vivek Dubey',
+        graduationYear: 2026,
+        email: 'aarav.c@sgsuniversity.ac.in',
+        phone: '+91 98931 10294',
+        skills: [
+            'Java',
+            'Spring Boot',
+            'React',
+            'SQL'
+        ]
+    },
+    {
+        id: 'ros-7',
+        collegeCode: 'SGSU',
+        collegeName: 'SCOPE Global Skills University',
+        rollNo: '22SGSUIT027',
+        name: 'Priyanshi Dubey',
+        fatherName: 'Ramesh Dubey',
+        branch: 'IT',
+        semester: 7,
+        cgpa: 8.46,
+        hasActiveBacklogs: false,
+        backlogs: 0,
+        backlogVerifiedByTpo: true,
+        backlogVerifiedByName: 'Prof. Vivek Dubey',
+        graduationYear: 2026,
+        email: 'priyanshi.d@sgsuniversity.ac.in',
+        phone: '+91 98932 55410',
+        skills: [
+            'Python',
+            'Django',
+            'PostgreSQL',
+            'AWS'
+        ]
+    },
+    {
+        id: 'ros-8',
+        collegeCode: 'SGSU',
+        collegeName: 'SCOPE Global Skills University',
+        rollNo: '22SGSUEC042',
+        name: 'Harshit Rajput',
+        fatherName: 'Vikram Rajput',
+        branch: 'ECE',
+        semester: 7,
+        cgpa: 7.82,
+        hasActiveBacklogs: true,
+        backlogs: 1,
+        backlogVerifiedByTpo: false,
+        graduationYear: 2026,
+        email: 'harshit.r@sgsuniversity.ac.in',
+        phone: '+91 98933 77812',
+        skills: [
+            'C',
+            'Embedded Systems',
+            'SQL'
+        ]
+    },
+    {
+        id: 'ros-9',
+        collegeCode: 'SGSU',
+        collegeName: 'SCOPE Global Skills University',
+        rollNo: '22SGCS041',
+        name: 'Tanvi Saxena',
+        fatherName: 'Alok Saxena',
+        branch: 'CSE',
+        semester: 7,
+        cgpa: 8.61,
+        hasActiveBacklogs: false,
+        backlogs: 0,
+        backlogVerifiedByTpo: true,
+        backlogVerifiedByName: 'Prof. Vivek Dubey',
+        graduationYear: 2026,
+        email: 'tanvi.s@sgsuniversity.ac.in',
+        phone: '+91 98931 22410',
+        skills: [
+            'React',
+            'Java',
+            'SQL'
+        ]
+    },
+    {
+        id: 'ros-10',
+        collegeCode: 'MGI',
+        collegeName: 'Malwa Group of Institutions',
+        rollNo: '22MGICS027',
+        name: 'Niharika Chouhan',
+        fatherName: 'Devendra Chouhan',
+        branch: 'CSE',
+        semester: 7,
+        cgpa: 8.18,
+        hasActiveBacklogs: false,
+        backlogs: 0,
+        backlogVerifiedByTpo: true,
+        backlogVerifiedByName: 'Dr. S. K. Sharma',
+        graduationYear: 2026,
+        email: 'niharika.c@malwa.edu.in',
+        phone: '+91 97419 11022',
+        skills: [
+            'Java',
+            'SQL',
+            'HTML/CSS'
+        ]
+    },
+    {
+        id: 'ros-11',
+        collegeCode: 'SAGE-IND',
+        collegeName: 'SAGE University Indore',
+        rollNo: '22SAGECS019',
+        name: 'Harshvardhan Patel',
+        fatherName: 'Pankaj Patel',
+        branch: 'CSE',
+        semester: 7,
+        cgpa: 8.48,
+        hasActiveBacklogs: false,
+        backlogs: 0,
+        backlogVerifiedByTpo: true,
+        backlogVerifiedByName: 'Prof. Anjali Tiwari',
+        graduationYear: 2026,
+        email: 'harsh.p@sageuniversity.in',
+        phone: '+91 99812 33091',
+        skills: [
+            'Python',
+            'Django',
+            'PostgreSQL'
+        ]
     }
 ];
 const INITIAL_UNMASK_REQUESTS = [
@@ -406,7 +554,7 @@ const INITIAL_UNMASK_REQUESTS = [
         id: 'unmask-1',
         driveId: 'drv-403',
         driveCode: 'GOG-DRV-403',
-        requestedBy: 'Sneha Iyer (OM)',
+        requestedBy: 'Sneha Iyer (Head of Institute)',
         reason: 'TPOs at RVITM & BMSCE requested company identity confirmation for Jan 3rd slot scheduling.',
         status: 'Pending',
         createdAt: '2026-12-15T10:20:00Z'
@@ -417,7 +565,7 @@ const INITIAL_NOTIFICATIONS = [
         id: 'notif-1',
         targetRole: 'admin',
         title: 'Unmask Request Pending',
-        message: 'Sneha Iyer (OM) requested Level 1 TPO reveal for GOG-DRV-403.',
+        message: 'Sneha Iyer (Head of Institute) requested Level 1 TPO reveal for GOG-DRV-403.',
         read: false,
         createdAt: '2026-12-15T10:20:00Z'
     },
@@ -990,6 +1138,7 @@ const INITIAL_SCREENING_TESTS = [
         durationMinutes: 15,
         passingPercentage: 60,
         sharedWithStudents: true,
+        scoresPublished: false,
         scheduledDate: new Date().toISOString().slice(0, 10),
         scheduledTime: '02:00 PM IST',
         isProctored: true,
@@ -1059,6 +1208,7 @@ const INITIAL_SCREENING_TESTS = [
         durationMinutes: 12,
         passingPercentage: 60,
         sharedWithStudents: true,
+        scoresPublished: false,
         scheduledDate: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
         scheduledTime: '11:00 AM IST',
         isProctored: true,
@@ -1406,6 +1556,91 @@ const INITIAL_APPLICATIONS = [
         status: 'Screening Passed',
         registeredAt: '2026-12-13T10:00:00Z',
         screeningScore: 82
+    },
+    {
+        id: 'app-13',
+        driveId: 'drv-401',
+        studentId: 'STU-2026-602',
+        studentName: 'Aarav Chaturvedi',
+        fatherName: 'Manish Chaturvedi',
+        rollNo: '22SGSUCS011',
+        collegeName: 'SCOPE Global Skills University',
+        branch: 'CSE',
+        semester: 7,
+        cgpa: 8.91,
+        hasActiveBacklogs: false,
+        backlogs: 0,
+        backlogVerifiedByTpo: true,
+        graduationYear: 2026,
+        email: 'aarav.c@sgsuniversity.ac.in',
+        phone: '+91 98931 10294',
+        skills: [
+            'Java',
+            'Spring Boot',
+            'React',
+            'SQL'
+        ],
+        status: 'Shortlisted',
+        registeredAt: '2026-12-13T10:30:00Z',
+        screeningScore: 88,
+        proctoringViolations: 0
+    },
+    {
+        id: 'app-14',
+        driveId: 'drv-402',
+        studentId: 'STU-2026-603',
+        studentName: 'Priyanshi Dubey',
+        fatherName: 'Ramesh Dubey',
+        rollNo: '22SGSUIT027',
+        collegeName: 'SCOPE Global Skills University',
+        branch: 'IT',
+        semester: 7,
+        cgpa: 8.46,
+        hasActiveBacklogs: false,
+        backlogs: 0,
+        backlogVerifiedByTpo: true,
+        graduationYear: 2026,
+        email: 'priyanshi.d@sgsuniversity.ac.in',
+        phone: '+91 98932 55410',
+        skills: [
+            'Python',
+            'Django',
+            'PostgreSQL',
+            'AWS'
+        ],
+        status: 'Screening Passed',
+        registeredAt: '2026-12-13T11:15:00Z',
+        screeningScore: 78,
+        proctoringViolations: 1,
+        voiceWarnings: 1,
+        violationLogs: [
+            '11:24:10 AM: High voice/noise detected (65 dB > 62 dB limit)'
+        ]
+    },
+    {
+        id: 'app-15',
+        driveId: 'drv-401',
+        studentId: 'STU-2026-604',
+        studentName: 'Harshit Rajput',
+        fatherName: 'Vikram Rajput',
+        rollNo: '22SGSUEC042',
+        collegeName: 'SCOPE Global Skills University',
+        branch: 'ECE',
+        semester: 7,
+        cgpa: 7.82,
+        hasActiveBacklogs: true,
+        backlogs: 1,
+        backlogVerifiedByTpo: false,
+        graduationYear: 2026,
+        email: 'harshit.r@sgsuniversity.ac.in',
+        phone: '+91 98933 77812',
+        skills: [
+            'C',
+            'Embedded Systems',
+            'SQL'
+        ],
+        status: 'Registered',
+        registeredAt: '2026-12-13T12:00:00Z'
     }
 ];
 const INITIAL_AUDIT_LOGS = [
@@ -1431,7 +1666,7 @@ const INITIAL_AUDIT_LOGS = [
         id: 'log-3',
         timestamp: '2026-12-07T15:30:00Z',
         actorRole: 'manager',
-        actorName: 'Sneha Iyer (OM)',
+        actorName: 'Sneha Iyer (Head of Institute)',
         action: 'Created Screening Test on Behalf of Company',
         target: 'GOG-DRV-402 (Zoho Corp)',
         details: 'Published 3-question C/Java & DBMS screening assessment (12 mins, 60% cutoff).'
@@ -1649,7 +1884,7 @@ const portalApi = {
             return false;
         }
     },
-    async updateApplicationStatus (appId, status, screeningScore, auditLog) {
+    async updateApplicationStatus (appId, status, screeningScore, auditLog, proctoring) {
         try {
             const res = await fetchWithTimeout(`/api/applications/${appId}/status`, {
                 method: 'PATCH',
@@ -1659,7 +1894,14 @@ const portalApi = {
                 body: JSON.stringify({
                     status,
                     screeningScore,
-                    auditLog
+                    auditLog,
+                    ...proctoring ? {
+                        proctoringViolations: proctoring.totalViolations,
+                        tabWarnings: proctoring.tabWarnings,
+                        voiceWarnings: proctoring.voiceWarnings,
+                        fullscreenWarnings: proctoring.fullscreenWarnings,
+                        violationLogs: proctoring.violationLogs
+                    } : {}
                 })
             });
             return res.ok;
@@ -1797,6 +2039,8 @@ if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelper
 __turbopack_context__.s([
     "canViewCompanyPoC",
     ()=>canViewCompanyPoC,
+    "canViewFullCorporateDetails",
+    ()=>canViewFullCorporateDetails,
     "computeVerificationScore",
     ()=>computeVerificationScore,
     "exportToCsv",
@@ -1900,6 +2144,17 @@ function isCompanyNameVisible(drive, role, applications, currentStudentId, subRo
 }
 function canViewCompanyPoC(role) {
     return role === 'admin';
+}
+function canViewFullCorporateDetails(drive, role, subRole) {
+    if (role === 'admin' || role === 'company') return true;
+    if (role === 'student') return false;
+    if (drive.maskLevel < 3) return false;
+    if (role === 'tpo') return drive.isDisplayedToTpo;
+    if (role === 'manager') {
+        const isOm = subRole === 'OM' || subRole === 'Operation Manager';
+        return isOm ? drive.visibleToOm === true : drive.visibleToManager === true;
+    }
+    return false;
 }
 function getDisplayCompanyName(drive, role, applications, currentStudentId, subRole) {
     const { visible } = isCompanyNameVisible(drive, role, applications, currentStudentId, subRole);

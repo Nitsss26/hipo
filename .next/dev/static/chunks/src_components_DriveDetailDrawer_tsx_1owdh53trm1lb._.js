@@ -32,7 +32,7 @@ var _s = __turbopack_context__.k.signature();
 ;
 ;
 ;
-const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTest, currentStudentId, tpoProfile, initialTab = 'opening', onClose, onToggleTpoDisplay, onToggleRoleVisibility, onToggleTestAnswerVisibility, onSetMaskLevel, onRequestUnmask, onUpdateBadge, onToggleVerificationCheck, onRegisterStudent, onRemoveStudentByTpo, onOpenTestRunner, onOpenTestBuilder })=>{
+const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTest, currentStudentId, tpoProfile, initialTab = 'opening', onClose, onToggleTpoDisplay, onToggleRoleVisibility, onToggleTestAnswerVisibility, onSetMaskLevel, onRequestUnmask, canRequestUnmask, onUpdateBadge, onToggleVerificationCheck, onRegisterStudent, onRemoveStudentByTpo, onShortlistStudent, onOpenTestRunner, onOpenTestBuilder })=>{
     _s();
     const [activeTab, setActiveTab] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(initialTab);
     const [auditNoteInput, setAuditNoteInput] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(drive.verification.auditNotes);
@@ -41,20 +41,21 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
     const [removalReason, setRemovalReason] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('');
     const [unmaskReason, setUnmaskReason] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('');
     const visibility = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["isCompanyNameVisible"])(drive, role, applications, currentStudentId, roleSubRole);
+    const fullCorpDetailsVisible = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["canViewFullCorporateDetails"])(drive, role, roleSubRole);
     const displayCompanyName = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["getDisplayCompanyName"])(drive, role, applications, currentStudentId, roleSubRole);
     const pocAllowed = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["canViewCompanyPoC"])(role);
-    const driveApps = applications.filter((a)=>a.driveId === drive.id);
+    const driveApps = applications.filter((a)=>a.driveId === drive.id && (role !== 'tpo' || a.collegeName === tpoProfile.collegeName));
     const currentStudentApp = driveApps.find((a)=>a.studentId === currentStudentId);
     const verificationItems = [
         {
             key: 'cinVerified',
             label: 'Corporate Identification Number (CIN)',
-            value: drive.verification.cin
+            value: fullCorpDetailsVisible ? drive.verification.cin : 'Confidential (Requires Level 3 Admin Share)'
         },
         {
             key: 'gstVerified',
             label: 'GSTIN Registration',
-            value: drive.verification.gst
+            value: fullCorpDetailsVisible ? drive.verification.gst : 'Confidential (Requires Level 3 Admin Share)'
         },
         {
             key: 'employeeCountVerified',
@@ -64,7 +65,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
         {
             key: 'hrDomainVerified',
             label: 'HR Mail (Official Company Domain)',
-            value: visibility.visible ? drive.verification.hrEmail : 'Confidential until reveal'
+            value: fullCorpDetailsVisible ? drive.verification.hrEmail : 'Confidential (Requires Level 3 Admin Share)'
         },
         {
             key: 'establishmentVerified',
@@ -74,7 +75,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
         {
             key: 'officeLocationVerified',
             label: 'Real Office Location',
-            value: visibility.visible ? drive.verification.realOfficeLocation : `${drive.company.hqCity} (Full address confidential)`
+            value: fullCorpDetailsVisible ? drive.verification.realOfficeLocation : `${drive.company.hqCity} (Full address confidential)`
         }
     ];
     const verifiedCount = Object.values(drive.verification.checks).filter(Boolean).length;
@@ -106,14 +107,14 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             children: drive.opening.driveCode
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 175,
+                                            lineNumber: 189,
                                             columnNumber: 15
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["VerificationBadgePill"], {
                                             badge: drive.verification.badge
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 178,
+                                            lineNumber: 192,
                                             columnNumber: 15
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MaskingStatusPill"], {
@@ -121,13 +122,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             label: visibility.visible ? 'Company Revealed' : 'Partner Confidential'
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 179,
+                                            lineNumber: 193,
                                             columnNumber: 15
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 174,
+                                    lineNumber: 188,
                                     columnNumber: 13
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
@@ -135,7 +136,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                     children: displayCompanyName
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 184,
+                                    lineNumber: 198,
                                     columnNumber: 13
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -153,7 +154,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 187,
+                                            lineNumber: 201,
                                             columnNumber: 15
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         ' ',
@@ -162,13 +163,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 185,
+                                    lineNumber: 199,
                                     columnNumber: 13
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 173,
+                            lineNumber: 187,
                             columnNumber: 11
                         }, ("TURBOPACK compile-time value", void 0)),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -179,18 +180,18 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                 className: "w-5 h-5"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                lineNumber: 198,
+                                lineNumber: 212,
                                 columnNumber: 13
                             }, ("TURBOPACK compile-time value", void 0))
                         }, void 0, false, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 193,
+                            lineNumber: 207,
                             columnNumber: 11
                         }, ("TURBOPACK compile-time value", void 0))
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                    lineNumber: 172,
+                    lineNumber: 186,
                     columnNumber: 9
                 }, ("TURBOPACK compile-time value", void 0)),
                 role === 'admin' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -206,7 +207,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             className: "w-4 h-4 text-amber-600 dark:text-[#D4AF37] shrink-0"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 207,
+                                            lineNumber: 221,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -220,7 +221,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 209,
+                                                    lineNumber: 223,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 ' ',
@@ -228,13 +229,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 208,
+                                            lineNumber: 222,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 206,
+                                    lineNumber: 220,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -250,7 +251,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     children: "Level 0 · Confidential"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 226,
+                                                    lineNumber: 240,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -258,7 +259,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     children: "Level 1 · TPO Visible"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 227,
+                                                    lineNumber: 241,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -266,7 +267,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     children: "Level 2 · Reg Students"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 228,
+                                                    lineNumber: 242,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -274,13 +275,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     children: "Level 3 · Full Company Details"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 229,
+                                                    lineNumber: 243,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 221,
+                                            lineNumber: 235,
                                             columnNumber: 19
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -292,14 +293,14 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         className: "w-3.5 h-3.5"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 242,
+                                                        lineNumber: 256,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     " Hide from TPO"
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 241,
+                                                lineNumber: 255,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
                                                 children: [
@@ -307,31 +308,31 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         className: "w-3.5 h-3.5"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 246,
+                                                        lineNumber: 260,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     " Show TPO"
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 245,
+                                                lineNumber: 259,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0))
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 232,
+                                            lineNumber: 246,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 219,
+                                    lineNumber: 233,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 205,
+                            lineNumber: 219,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0)),
                         onToggleRoleVisibility && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -342,7 +343,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                     children: "Admin Reveal / Revoke Access:"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 255,
+                                    lineNumber: 269,
                                     columnNumber: 17
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 [
@@ -377,47 +378,83 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                         ]
                                     }, item.key, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 266,
+                                        lineNumber: 280,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 254,
+                            lineNumber: 268,
                             columnNumber: 15
                         }, ("TURBOPACK compile-time value", void 0)),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "text-[11px] text-slate-500 dark:text-slate-400 pt-1",
+                            className: "flex flex-wrap items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300 pt-1",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                    className: "text-slate-900 dark:text-white mr-1",
                                     children: "Confidentiality Guide:"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 282,
+                                    lineNumber: 296,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0)),
-                                " Level 0 = Masked (only CTC/hiring details visible) · Level 1 = TPO Visible · Level 2 = Revealed on Student Registration · Level 3 = Full Details (PoC remains Admin-only)."
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                    className: "px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium",
+                                    children: "Level 0 = Masked"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                    lineNumber: 297,
+                                    columnNumber: 15
+                                }, ("TURBOPACK compile-time value", void 0)),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                    className: "px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-200 font-medium",
+                                    children: "Level 1 = TPO Visible"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                    lineNumber: 300,
+                                    columnNumber: 15
+                                }, ("TURBOPACK compile-time value", void 0)),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                    className: "px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-900 dark:text-indigo-200 font-medium",
+                                    children: "Level 2 = Post-Reg Student"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                    lineNumber: 303,
+                                    columnNumber: 15
+                                }, ("TURBOPACK compile-time value", void 0)),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                    className: "px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 font-medium",
+                                    children: "Level 3 = Full Details to TPO/HoI (PoC Admin-only)"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                    lineNumber: 306,
+                                    columnNumber: 15
+                                }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 281,
+                            lineNumber: 295,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0))
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                    lineNumber: 204,
+                    lineNumber: 218,
                     columnNumber: 11
                 }, ("TURBOPACK compile-time value", void 0)),
-                role === 'manager' && onRequestUnmask && !drive.isDisplayedToTpo && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                (role === 'tpo' || role === 'manager' && roleSubRole !== 'Operation Manager' && roleSubRole !== 'OM') && (canRequestUnmask ?? true) && onRequestUnmask && !drive.isDisplayedToTpo && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                     className: "px-6 py-3 bg-slate-100/80 dark:bg-[#10131A] border-b border-slate-200 dark:border-[#1E2430] flex flex-wrap items-center justify-between gap-2 text-xs",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                             className: "text-slate-700 dark:text-slate-300",
-                            children: "Drive is confidential from TPO. Request Admin to reveal it?"
-                        }, void 0, false, {
+                            children: [
+                                "Drive is confidential from TPO. Raise an unmask request to Admin (",
+                                role === 'tpo' ? 'TPO' : 'Head of Institute',
+                                ")?"
+                            ]
+                        }, void 0, true, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 289,
+                            lineNumber: 319,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0)),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -430,7 +467,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                     className: "bg-white dark:bg-[#07080B] text-slate-900 dark:text-white border border-slate-300 dark:border-[#262E3D] rounded px-2.5 py-1 text-xs w-52"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 293,
+                                    lineNumber: 323,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -443,19 +480,19 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                     children: "Request Reveal"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 299,
+                                    lineNumber: 329,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 292,
+                            lineNumber: 322,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0))
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                    lineNumber: 288,
+                    lineNumber: 318,
                     columnNumber: 11
                 }, ("TURBOPACK compile-time value", void 0)),
                 role === 'student' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -469,7 +506,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                         children: "Registered:"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 318,
+                                        lineNumber: 348,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     " Company identity (",
@@ -478,7 +515,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                         children: drive.company.brandName
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 319,
+                                        lineNumber: 349,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     ") unlocked. Status: ",
@@ -487,13 +524,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                         children: currentStudentApp.status
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 320,
+                                        lineNumber: 350,
                                         columnNumber: 27
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                lineNumber: 317,
+                                lineNumber: 347,
                                 columnNumber: 17
                             }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 children: [
@@ -502,19 +539,19 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                         children: "Partner Confidential:"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 324,
+                                        lineNumber: 354,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     " Register for this drive to reveal the company name and unlock the screening test."
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                lineNumber: 323,
+                                lineNumber: 353,
                                 columnNumber: 17
                             }, ("TURBOPACK compile-time value", void 0))
                         }, void 0, false, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 315,
+                            lineNumber: 345,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0)),
                         !currentStudentApp && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -523,13 +560,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                             children: "Register & Reveal Company"
                         }, void 0, false, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 330,
+                            lineNumber: 360,
                             columnNumber: 15
                         }, ("TURBOPACK compile-time value", void 0))
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                    lineNumber: 314,
+                    lineNumber: 344,
                     columnNumber: 11
                 }, ("TURBOPACK compile-time value", void 0)),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -565,12 +602,12 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                             children: tab.label
                         }, tab.id, false, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 353,
+                            lineNumber: 383,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0)))
                 }, void 0, false, {
                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                    lineNumber: 341,
+                    lineNumber: 371,
                     columnNumber: 9
                 }, ("TURBOPACK compile-time value", void 0)),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -580,229 +617,112 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                             className: "space-y-6",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
-                                    className: "border border-slate-200 dark:border-[#262E40] rounded-xl p-5 bg-slate-50 dark:bg-[#131722]",
+                                    className: "border border-indigo-200/80 dark:border-[#262E40] border-t-4 border-t-indigo-500 rounded-xl p-5 bg-white dark:bg-[#131722] shadow-xs",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                             className: "flex items-center justify-between mb-3",
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                                                    className: "text-xs font-bold text-amber-700 dark:text-[#E5C158] uppercase tracking-wider flex items-center gap-2",
+                                                    className: "text-xs font-bold text-indigo-700 dark:text-[#E5C158] uppercase tracking-wider flex items-center gap-2",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$building$2d$complex$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Building2$3e$__["Building2"], {
-                                                            className: "w-4 h-4 text-amber-600 dark:text-[#D4AF37]"
+                                                            className: "w-4 h-4 text-indigo-600 dark:text-[#D4AF37]"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 375,
+                                                            lineNumber: 405,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         " Company Profile"
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 374,
+                                                    lineNumber: 404,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                    className: "text-xs text-slate-500 dark:text-slate-300",
+                                                    className: "px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold",
                                                     children: visibility.reason
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 377,
+                                                    lineNumber: 407,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 373,
+                                            lineNumber: 403,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                             className: "grid grid-cols-1 sm:grid-cols-3 gap-4 mt-3 text-sm",
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200/80 dark:border-[#2D364C]",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "text-xs text-slate-500 dark:text-slate-300",
+                                                            className: "text-xs font-semibold text-slate-600 dark:text-slate-300",
                                                             children: "Company Name"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 381,
+                                                            lineNumber: 413,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "font-semibold text-slate-900 dark:text-white mt-1 text-base",
+                                                            className: "font-bold text-slate-950 dark:text-white mt-1 text-base",
                                                             children: displayCompanyName
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 382,
+                                                            lineNumber: 414,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 380,
+                                                    lineNumber: 412,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "p-3 rounded-lg bg-indigo-50/50 dark:bg-[#1A2030] border border-indigo-100 dark:border-[#2D364C]",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "text-xs text-slate-500 dark:text-slate-300",
+                                                            className: "text-xs font-semibold text-indigo-700 dark:text-indigo-300",
                                                             children: "Sector"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 387,
+                                                            lineNumber: 419,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "font-medium text-slate-900 dark:text-white mt-1",
+                                                            className: "font-semibold text-slate-900 dark:text-white mt-1",
                                                             children: drive.company.sector
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 388,
+                                                            lineNumber: 420,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 386,
+                                                    lineNumber: 418,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "p-3 rounded-lg bg-sky-50/60 dark:bg-[#1A2030] border border-sky-100 dark:border-[#2D364C]",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "text-xs text-slate-500 dark:text-slate-300",
+                                                            className: "text-xs font-semibold text-sky-700 dark:text-sky-300",
                                                             children: "HQ & Size"
-                                                        }, void 0, false, {
-                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 391,
-                                                            columnNumber: 21
-                                                        }, ("TURBOPACK compile-time value", void 0)),
-                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "font-medium text-slate-900 dark:text-white mt-1",
-                                                            children: [
-                                                                drive.company.hqCity,
-                                                                " · ",
-                                                                drive.company.companySize
-                                                            ]
-                                                        }, void 0, true, {
-                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 392,
-                                                            columnNumber: 21
-                                                        }, ("TURBOPACK compile-time value", void 0))
-                                                    ]
-                                                }, void 0, true, {
-                                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 390,
-                                                    columnNumber: 19
-                                                }, ("TURBOPACK compile-time value", void 0))
-                                            ]
-                                        }, void 0, true, {
-                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 379,
-                                            columnNumber: 17
-                                        }, ("TURBOPACK compile-time value", void 0)),
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                            className: "text-sm text-slate-600 dark:text-slate-200 mt-4 leading-relaxed border-t border-slate-200 dark:border-[#262E40] pt-4",
-                                            children: visibility.visible ? drive.company.about : `Verified ${drive.company.sector} employer. Full legal name, website, and office street address remain confidential until Admin enables TPO visibility or student completes registration.`
-                                        }, void 0, false, {
-                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 397,
-                                            columnNumber: 17
-                                        }, ("TURBOPACK compile-time value", void 0))
-                                    ]
-                                }, void 0, true, {
-                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 372,
-                                    columnNumber: 15
-                                }, ("TURBOPACK compile-time value", void 0)),
-                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
-                                    className: "border border-slate-200 dark:border-[#262E40] rounded-xl p-5 bg-slate-50 dark:bg-[#131722]",
-                                    children: [
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                                            className: "text-xs font-bold text-amber-700 dark:text-[#E5C158] uppercase tracking-wider mb-4",
-                                            children: "Compensation & Role Specification"
-                                        }, void 0, false, {
-                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 406,
-                                            columnNumber: 17
-                                        }, ("TURBOPACK compile-time value", void 0)),
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "grid grid-cols-2 sm:grid-cols-4 gap-4",
-                                            children: [
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                    className: "p-3.5 rounded-lg bg-white dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]",
-                                                    children: [
-                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "text-xs text-slate-500 dark:text-slate-300",
-                                                            children: "Total CTC"
-                                                        }, void 0, false, {
-                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 411,
-                                                            columnNumber: 21
-                                                        }, ("TURBOPACK compile-time value", void 0)),
-                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "font-mono text-lg font-bold text-amber-700 dark:bg-gradient-to-r dark:from-[#F9E29C] dark:via-[#D4AF37] dark:to-[#C5922C] dark:bg-clip-text dark:text-transparent tabular-nums mt-1",
-                                                            children: [
-                                                                "₹",
-                                                                drive.opening.ctcTotalLpa,
-                                                                " LPA"
-                                                            ]
-                                                        }, void 0, true, {
-                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 412,
-                                                            columnNumber: 21
-                                                        }, ("TURBOPACK compile-time value", void 0))
-                                                    ]
-                                                }, void 0, true, {
-                                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 410,
-                                                    columnNumber: 19
-                                                }, ("TURBOPACK compile-time value", void 0)),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                    className: "p-3.5 rounded-lg bg-white dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]",
-                                                    children: [
-                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "text-xs text-slate-500 dark:text-slate-300",
-                                                            children: "Fixed Base"
-                                                        }, void 0, false, {
-                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 417,
-                                                            columnNumber: 21
-                                                        }, ("TURBOPACK compile-time value", void 0)),
-                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "font-mono text-lg font-bold text-slate-900 dark:text-white tabular-nums mt-1",
-                                                            children: [
-                                                                "₹",
-                                                                drive.opening.ctcBaseLpa,
-                                                                " LPA"
-                                                            ]
-                                                        }, void 0, true, {
-                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 418,
-                                                            columnNumber: 21
-                                                        }, ("TURBOPACK compile-time value", void 0))
-                                                    ]
-                                                }, void 0, true, {
-                                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 416,
-                                                    columnNumber: 19
-                                                }, ("TURBOPACK compile-time value", void 0)),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                    className: "p-3.5 rounded-lg bg-white dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]",
-                                                    children: [
-                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "text-xs text-slate-500 dark:text-slate-300",
-                                                            children: "Openings"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
                                                             lineNumber: 423,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "font-mono text-lg font-bold text-slate-900 dark:text-white tabular-nums mt-1",
+                                                            className: "font-semibold text-slate-900 dark:text-white mt-1",
                                                             children: [
-                                                                drive.opening.openPositions,
-                                                                " Roles"
+                                                                drive.company.hqCity,
+                                                                " · ",
+                                                                drive.company.companySize
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
@@ -814,117 +734,240 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
                                                     lineNumber: 422,
                                                     columnNumber: 19
-                                                }, ("TURBOPACK compile-time value", void 0)),
+                                                }, ("TURBOPACK compile-time value", void 0))
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                            lineNumber: 411,
+                                            columnNumber: 17
+                                        }, ("TURBOPACK compile-time value", void 0)),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                            className: "text-sm text-slate-700 dark:text-slate-200 mt-4 leading-relaxed border-t border-slate-200 dark:border-[#262E40] pt-4",
+                                            children: visibility.visible ? drive.company.about : `Verified ${drive.company.sector} employer. Full legal name, website, and office street address remain confidential until Admin enables TPO visibility or student completes registration.`
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                            lineNumber: 429,
+                                            columnNumber: 17
+                                        }, ("TURBOPACK compile-time value", void 0))
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                    lineNumber: 402,
+                                    columnNumber: 15
+                                }, ("TURBOPACK compile-time value", void 0)),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
+                                    className: "border border-emerald-200/80 dark:border-[#262E40] border-t-4 border-t-emerald-500 rounded-xl p-5 bg-white dark:bg-[#131722] shadow-xs",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                            className: "text-xs font-bold text-emerald-800 dark:text-[#E5C158] uppercase tracking-wider mb-4",
+                                            children: "Compensation & Role Specification"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                            lineNumber: 438,
+                                            columnNumber: 17
+                                        }, ("TURBOPACK compile-time value", void 0)),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "grid grid-cols-2 sm:grid-cols-4 gap-4",
+                                            children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                    className: "p-3.5 rounded-lg bg-white dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]",
+                                                    className: "p-3.5 rounded-xl bg-amber-50/85 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "text-xs text-slate-500 dark:text-slate-300",
-                                                            children: "Work Mode"
+                                                            className: "text-xs font-semibold text-amber-800 dark:text-amber-300",
+                                                            children: "Total CTC"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 429,
+                                                            lineNumber: 443,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "text-base font-semibold text-slate-900 dark:text-white mt-1",
-                                                            children: drive.opening.workMode
-                                                        }, void 0, false, {
+                                                            className: "font-mono text-lg font-bold text-amber-900 dark:text-[#F9E29C] tabular-nums mt-1",
+                                                            children: [
+                                                                "₹",
+                                                                drive.opening.ctcTotalLpa,
+                                                                " LPA"
+                                                            ]
+                                                        }, void 0, true, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 430,
+                                                            lineNumber: 444,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 428,
+                                                    lineNumber: 442,
+                                                    columnNumber: 19
+                                                }, ("TURBOPACK compile-time value", void 0)),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "p-3.5 rounded-xl bg-emerald-50/85 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                            className: "text-xs font-semibold text-emerald-800 dark:text-emerald-300",
+                                                            children: "Fixed Base"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                            lineNumber: 449,
+                                                            columnNumber: 21
+                                                        }, ("TURBOPACK compile-time value", void 0)),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                            className: "font-mono text-lg font-bold text-emerald-950 dark:text-[#34D562] tabular-nums mt-1",
+                                                            children: [
+                                                                "₹",
+                                                                drive.opening.ctcBaseLpa,
+                                                                " LPA"
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                            lineNumber: 450,
+                                                            columnNumber: 21
+                                                        }, ("TURBOPACK compile-time value", void 0))
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                    lineNumber: 448,
+                                                    columnNumber: 19
+                                                }, ("TURBOPACK compile-time value", void 0)),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "p-3.5 rounded-xl bg-indigo-50/85 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                            className: "text-xs font-semibold text-indigo-800 dark:text-indigo-300",
+                                                            children: "Openings"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                            lineNumber: 455,
+                                                            columnNumber: 21
+                                                        }, ("TURBOPACK compile-time value", void 0)),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                            className: "font-mono text-lg font-bold text-indigo-950 dark:text-white tabular-nums mt-1",
+                                                            children: [
+                                                                drive.opening.openPositions,
+                                                                " Roles"
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                            lineNumber: 456,
+                                                            columnNumber: 21
+                                                        }, ("TURBOPACK compile-time value", void 0))
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                    lineNumber: 454,
+                                                    columnNumber: 19
+                                                }, ("TURBOPACK compile-time value", void 0)),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "p-3.5 rounded-xl bg-sky-50/85 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                            className: "text-xs font-semibold text-sky-800 dark:text-sky-300",
+                                                            children: "Work Mode"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                            lineNumber: 461,
+                                                            columnNumber: 21
+                                                        }, ("TURBOPACK compile-time value", void 0)),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                            className: "text-base font-bold text-sky-950 dark:text-white mt-1",
+                                                            children: drive.opening.workMode
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                            lineNumber: 462,
+                                                            columnNumber: 21
+                                                        }, ("TURBOPACK compile-time value", void 0))
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                    lineNumber: 460,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 409,
+                                            lineNumber: 441,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                             className: "grid grid-cols-2 sm:grid-cols-3 gap-4 mt-5 pt-5 border-t border-slate-200 dark:border-[#262E40] text-sm",
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200/80 dark:border-[#2D364C]",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "text-slate-500 dark:text-slate-300 text-xs block",
+                                                            className: "text-slate-600 dark:text-slate-300 font-semibold text-xs block",
                                                             children: "Min CGPA"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 438,
+                                                            lineNumber: 470,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "font-mono font-semibold text-slate-900 dark:text-white text-base mt-0.5 block",
+                                                            className: "font-mono font-bold text-indigo-700 dark:text-indigo-300 text-base mt-0.5 block",
                                                             children: drive.opening.minCgpa.toFixed(1)
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 439,
+                                                            lineNumber: 471,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 437,
+                                                    lineNumber: 469,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200/80 dark:border-[#2D364C]",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "text-slate-500 dark:text-slate-300 text-xs block",
+                                                            className: "text-slate-600 dark:text-slate-300 font-semibold text-xs block",
                                                             children: "Max Active Backlogs"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 444,
+                                                            lineNumber: 476,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "font-mono font-semibold text-slate-900 dark:text-white text-base mt-0.5 block",
+                                                            className: "font-mono font-bold text-rose-700 dark:text-rose-300 text-base mt-0.5 block",
                                                             children: drive.opening.maxBacklogs
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 445,
+                                                            lineNumber: 477,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 443,
+                                                    lineNumber: 475,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200/80 dark:border-[#2D364C]",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "text-slate-500 dark:text-slate-300 text-xs block",
+                                                            className: "text-slate-600 dark:text-slate-300 font-semibold text-xs block",
                                                             children: "Registration Deadline"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 450,
+                                                            lineNumber: 482,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "font-mono font-semibold text-slate-900 dark:text-white text-base mt-0.5 block",
+                                                            className: "font-mono font-bold text-emerald-700 dark:text-emerald-300 text-base mt-0.5 block",
                                                             children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$visibility$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["formatDateShort"])(drive.opening.registrationDeadline)
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 451,
+                                                            lineNumber: 483,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 449,
+                                                    lineNumber: 481,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 436,
+                                            lineNumber: 468,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -933,32 +976,32 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "text-xs text-slate-500 dark:text-slate-300 block mb-2",
+                                                            className: "text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-2",
                                                             children: "Allowed Branches"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 459,
+                                                            lineNumber: 491,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                             className: "flex flex-wrap gap-2",
                                                             children: drive.opening.allowedBranches.map((b)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                                    className: "px-2.5 py-1 text-xs font-mono font-semibold bg-white dark:bg-[#1A2030] text-slate-800 dark:text-white rounded border border-slate-200 dark:border-[#2D364C]",
+                                                                    className: "px-2.5 py-1 text-xs font-mono font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-200 rounded-lg border border-indigo-200 dark:border-indigo-500/30",
                                                                     children: b
                                                                 }, b, false, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 462,
+                                                                    lineNumber: 494,
                                                                     columnNumber: 25
                                                                 }, ("TURBOPACK compile-time value", void 0)))
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 460,
+                                                            lineNumber: 492,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 458,
+                                                    lineNumber: 490,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -968,7 +1011,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                             children: "Hiring Workflow"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 474,
+                                                            lineNumber: 506,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -983,62 +1026,62 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                                     children: idx + 1
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                                    lineNumber: 479,
+                                                                                    lineNumber: 511,
                                                                                     columnNumber: 29
                                                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                                                     children: r
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                                    lineNumber: 482,
+                                                                                    lineNumber: 514,
                                                                                     columnNumber: 29
                                                                                 }, ("TURBOPACK compile-time value", void 0))
                                                                             ]
                                                                         }, void 0, true, {
                                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                            lineNumber: 478,
+                                                                            lineNumber: 510,
                                                                             columnNumber: 27
                                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                                         idx < drive.opening.rounds.length - 1 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$arrow$2d$right$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__ArrowRight$3e$__["ArrowRight"], {
                                                                             className: "w-4 h-4 text-amber-600 dark:text-[#D4AF37] shrink-0"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                            lineNumber: 485,
+                                                                            lineNumber: 517,
                                                                             columnNumber: 29
                                                                         }, ("TURBOPACK compile-time value", void 0))
                                                                     ]
                                                                 }, `${r}-${idx}`, true, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 477,
+                                                                    lineNumber: 509,
                                                                     columnNumber: 25
                                                                 }, ("TURBOPACK compile-time value", void 0)))
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 475,
+                                                            lineNumber: 507,
                                                             columnNumber: 21
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 473,
+                                                    lineNumber: 505,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 457,
+                                            lineNumber: 489,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 405,
+                                    lineNumber: 437,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 370,
+                            lineNumber: 400,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0)),
                         activeTab === 'verification' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1058,7 +1101,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 500,
+                                                    lineNumber: 532,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1071,26 +1114,26 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 503,
+                                                    lineNumber: 535,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 499,
+                                            lineNumber: 531,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["VerificationBadgePill"], {
                                             badge: drive.verification.badge
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 508,
+                                            lineNumber: 540,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 498,
+                                    lineNumber: 530,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1108,7 +1151,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                             children: item.label
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 520,
+                                                            lineNumber: 552,
                                                             columnNumber: 25
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1116,13 +1159,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                             children: item.value
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 521,
+                                                            lineNumber: 553,
                                                             columnNumber: 25
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 519,
+                                                    lineNumber: 551,
                                                     columnNumber: 23
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1135,14 +1178,14 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                     className: "w-3.5 h-3.5"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 528,
+                                                                    lineNumber: 560,
                                                                     columnNumber: 29
                                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                                 " Verified"
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 527,
+                                                            lineNumber: 559,
                                                             columnNumber: 27
                                                         }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                             className: "inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/35 px-2.5 py-1 rounded",
@@ -1151,14 +1194,14 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                     className: "w-3.5 h-3.5"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 532,
+                                                                    lineNumber: 564,
                                                                     columnNumber: 29
                                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                                 " Unverified"
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 531,
+                                                            lineNumber: 563,
                                                             columnNumber: 27
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         role === 'admin' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1167,25 +1210,25 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                             children: "Toggle"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 536,
+                                                            lineNumber: 568,
                                                             columnNumber: 27
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 525,
+                                                    lineNumber: 557,
                                                     columnNumber: 23
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, item.key, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 515,
+                                            lineNumber: 547,
                                             columnNumber: 21
                                         }, ("TURBOPACK compile-time value", void 0));
                                     })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 511,
+                                    lineNumber: 543,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 role === 'admin' ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1196,7 +1239,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             children: "Admin Verification Mode Assignment"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 551,
+                                            lineNumber: 583,
                                             columnNumber: 19
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
@@ -1207,7 +1250,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             className: "w-full text-sm bg-white dark:bg-[#090B10] text-slate-900 dark:text-white border border-slate-300 dark:border-[#2D364C] rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:focus:ring-[#D4AF37]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 554,
+                                            lineNumber: 586,
                                             columnNumber: 19
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1225,18 +1268,18 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     ]
                                                 }, b, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 563,
+                                                    lineNumber: 595,
                                                     columnNumber: 23
                                                 }, ("TURBOPACK compile-time value", void 0)))
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 561,
+                                            lineNumber: 593,
                                             columnNumber: 19
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 550,
+                                    lineNumber: 582,
                                     columnNumber: 17
                                 }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "p-4 rounded-xl border border-slate-200 dark:border-[#262E40] bg-slate-50 dark:bg-[#131722] text-sm text-slate-700 dark:text-slate-200",
@@ -1246,7 +1289,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             children: "Audit Notes:"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 579,
+                                            lineNumber: 611,
                                             columnNumber: 19
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         ' ',
@@ -1254,13 +1297,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 578,
+                                    lineNumber: 610,
                                     columnNumber: 17
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 497,
+                            lineNumber: 529,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0)),
                         activeTab === 'poc' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1277,7 +1320,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Company Point of Contact (PoC)"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 592,
+                                                        lineNumber: 624,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1285,13 +1328,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Strictly confidential — visible only to Founders & Placement Head (Admin)."
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 595,
+                                                        lineNumber: 627,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 591,
+                                                lineNumber: 623,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1299,13 +1342,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 children: "Admin-Only Access"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 599,
+                                                lineNumber: 631,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 590,
+                                        lineNumber: 622,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1318,7 +1361,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Primary PoC Name"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 605,
+                                                        lineNumber: 637,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1326,13 +1369,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: drive.poc.name
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 606,
+                                                        lineNumber: 638,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 604,
+                                                lineNumber: 636,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1342,7 +1385,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Designation"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 609,
+                                                        lineNumber: 641,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1350,13 +1393,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: drive.poc.designation
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 610,
+                                                        lineNumber: 642,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 608,
+                                                lineNumber: 640,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1366,7 +1409,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Direct Phone"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 615,
+                                                        lineNumber: 647,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1376,20 +1419,20 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                 className: "w-4 h-4"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                lineNumber: 617,
+                                                                lineNumber: 649,
                                                                 columnNumber: 25
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             drive.poc.phone
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 616,
+                                                        lineNumber: 648,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 614,
+                                                lineNumber: 646,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1399,7 +1442,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Corporate Email"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 622,
+                                                        lineNumber: 654,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1407,13 +1450,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: drive.poc.email
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 623,
+                                                        lineNumber: 655,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 621,
+                                                lineNumber: 653,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             drive.poc.escalationName && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1424,7 +1467,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Escalation Contact"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 629,
+                                                        lineNumber: 661,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1438,31 +1481,31 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                 children: drive.poc.escalationPhone
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                lineNumber: 632,
+                                                                lineNumber: 664,
                                                                 columnNumber: 27
                                                             }, ("TURBOPACK compile-time value", void 0))
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 630,
+                                                        lineNumber: 662,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 628,
+                                                lineNumber: 660,
                                                 columnNumber: 23
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 603,
+                                        lineNumber: 635,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                lineNumber: 589,
+                                lineNumber: 621,
                                 columnNumber: 17
                             }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                 className: "border border-slate-200 dark:border-[#262E40] rounded-xl p-10 bg-slate-50 dark:bg-[#131722] text-center space-y-3",
@@ -1473,12 +1516,12 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             className: "w-5 h-5"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 641,
+                                            lineNumber: 673,
                                             columnNumber: 21
                                         }, ("TURBOPACK compile-time value", void 0))
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 640,
+                                        lineNumber: 672,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
@@ -1486,7 +1529,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                         children: "Company PoC Details Restricted"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 643,
+                                        lineNumber: 675,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1494,18 +1537,18 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                         children: role === 'manager' ? 'Manager roles (AD, HoI, OM) have full operational access to drives, verification, and screening tests, except direct Company PoC details.' : 'Direct Company PoC phone numbers and HR contacts are kept private to route all employer coordination through Geeks of Gurukul.'
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 646,
+                                        lineNumber: 678,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                lineNumber: 639,
+                                lineNumber: 671,
                                 columnNumber: 17
                             }, ("TURBOPACK compile-time value", void 0))
                         }, void 0, false, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 587,
+                            lineNumber: 619,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0)),
                         activeTab === 'pipeline' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1520,14 +1563,14 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                     className: "w-4 h-4 text-amber-600 dark:text-[#D4AF37]"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 660,
+                                                    lineNumber: 692,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 " Student Application Pipeline"
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 659,
+                                            lineNumber: 691,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1535,13 +1578,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             children: "Full transparency across all registered candidates and TPO actions."
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 662,
+                                            lineNumber: 694,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 658,
+                                    lineNumber: 690,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 driveApps.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1549,7 +1592,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                     children: "No students have registered for this drive yet."
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 668,
+                                    lineNumber: 700,
                                     columnNumber: 17
                                 }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "divide-y divide-slate-200 dark:divide-[#262E40] border border-slate-200 dark:border-[#262E40] rounded-xl bg-white dark:bg-[#131722]",
@@ -1569,7 +1612,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                             children: app.studentName
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                            lineNumber: 678,
+                                                                            lineNumber: 710,
                                                                             columnNumber: 29
                                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1577,13 +1620,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                             children: app.rollNo
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                            lineNumber: 681,
+                                                                            lineNumber: 713,
                                                                             columnNumber: 29
                                                                         }, ("TURBOPACK compile-time value", void 0))
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 677,
+                                                                    lineNumber: 709,
                                                                     columnNumber: 27
                                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1597,7 +1640,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                             children: app.cgpa
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                            lineNumber: 685,
+                                                                            lineNumber: 717,
                                                                             columnNumber: 29
                                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                                         ' ',
@@ -1606,13 +1649,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 683,
+                                                                    lineNumber: 715,
                                                                     columnNumber: 27
                                                                 }, ("TURBOPACK compile-time value", void 0))
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 676,
+                                                            lineNumber: 708,
                                                             columnNumber: 25
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1620,33 +1663,39 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                             children: [
                                                                 app.screeningScore !== undefined && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                                     className: "font-mono text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-[#1A2030] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#2D364C]",
-                                                                    children: [
-                                                                        "Score: ",
-                                                                        app.screeningScore,
-                                                                        "%"
-                                                                    ]
-                                                                }, void 0, true, {
+                                                                    children: role === 'admin' || role === 'company' || screeningTest?.scoresPublished ? `Score: ${app.screeningScore}%` : 'Score Pending Release'
+                                                                }, void 0, false, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 693,
+                                                                    lineNumber: 725,
                                                                     columnNumber: 29
+                                                                }, ("TURBOPACK compile-time value", void 0)),
+                                                                (role === 'company' || role === 'admin') && onShortlistStudent && app.status !== 'Shortlisted' && app.status !== 'Offered' && app.status !== 'Removed by TPO' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                                    type: "button",
+                                                                    onClick: ()=>onShortlistStudent(app.id),
+                                                                    className: "px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer",
+                                                                    children: "Shortlist & Notify"
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/src/components/DriveDetailDrawer.tsx",
+                                                                    lineNumber: 736,
+                                                                    columnNumber: 31
                                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["ApplicationStatusPill"], {
                                                                     status: app.status
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 697,
+                                                                    lineNumber: 744,
                                                                     columnNumber: 27
                                                                 }, ("TURBOPACK compile-time value", void 0))
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 691,
+                                                            lineNumber: 723,
                                                             columnNumber: 25
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 675,
+                                                    lineNumber: 707,
                                                     columnNumber: 23
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 app.removedByTpo && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1656,7 +1705,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                             className: "w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 703,
+                                                            lineNumber: 750,
                                                             columnNumber: 27
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1672,7 +1721,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 705,
+                                                                    lineNumber: 752,
                                                                     columnNumber: 29
                                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1685,19 +1734,19 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 708,
+                                                                    lineNumber: 755,
                                                                     columnNumber: 29
                                                                 }, ("TURBOPACK compile-time value", void 0))
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 704,
+                                                            lineNumber: 751,
                                                             columnNumber: 27
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 702,
+                                                    lineNumber: 749,
                                                     columnNumber: 25
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 role === 'tpo' && app.status !== 'Removed by TPO' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1714,7 +1763,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                lineNumber: 719,
+                                                                lineNumber: 766,
                                                                 columnNumber: 31
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -1727,7 +1776,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                         children: "Already Placed (Dream Offer)"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                        lineNumber: 729,
+                                                                        lineNumber: 776,
                                                                         columnNumber: 33
                                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1735,7 +1784,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                         children: "Academic / Attendance Hold"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                        lineNumber: 730,
+                                                                        lineNumber: 777,
                                                                         columnNumber: 33
                                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1743,7 +1792,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                         children: "Disciplinary Action"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                        lineNumber: 731,
+                                                                        lineNumber: 778,
                                                                         columnNumber: 33
                                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1751,7 +1800,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                         children: "Eligibility Mismatch"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                        lineNumber: 732,
+                                                                        lineNumber: 779,
                                                                         columnNumber: 33
                                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1759,13 +1808,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                         children: "Student Withdrew"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                        lineNumber: 733,
+                                                                        lineNumber: 780,
                                                                         columnNumber: 33
                                                                     }, ("TURBOPACK compile-time value", void 0))
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                lineNumber: 722,
+                                                                lineNumber: 769,
                                                                 columnNumber: 31
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1776,7 +1825,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                 className: "w-full text-sm bg-white dark:bg-[#131722] text-slate-900 dark:text-white border border-slate-300 dark:border-[#2D364C] rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                lineNumber: 735,
+                                                                lineNumber: 782,
                                                                 columnNumber: 31
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1789,7 +1838,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                         children: "Confirm Remove Student"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                        lineNumber: 743,
+                                                                        lineNumber: 790,
                                                                         columnNumber: 33
                                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1801,19 +1850,19 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                         children: "Cancel"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                        lineNumber: 750,
+                                                                        lineNumber: 797,
                                                                         columnNumber: 33
                                                                     }, ("TURBOPACK compile-time value", void 0))
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                lineNumber: 742,
+                                                                lineNumber: 789,
                                                                 columnNumber: 31
                                                             }, ("TURBOPACK compile-time value", void 0))
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 718,
+                                                        lineNumber: 765,
                                                         columnNumber: 29
                                                     }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                         onClick: ()=>setRemovingAppId(app.id),
@@ -1823,36 +1872,36 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                 className: "w-3.5 h-3.5"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                lineNumber: 766,
+                                                                lineNumber: 813,
                                                                 columnNumber: 31
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             " Remove Student from Drive"
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 762,
+                                                        lineNumber: 809,
                                                         columnNumber: 29
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 716,
+                                                    lineNumber: 763,
                                                     columnNumber: 25
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, app.id, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 674,
+                                            lineNumber: 706,
                                             columnNumber: 21
                                         }, ("TURBOPACK compile-time value", void 0)))
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                    lineNumber: 672,
+                                    lineNumber: 704,
                                     columnNumber: 17
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 657,
+                            lineNumber: 689,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0)),
                         activeTab === 'screening' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1872,14 +1921,14 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                 className: "w-4 h-4 text-amber-600 dark:text-[#D4AF37]"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                lineNumber: 785,
+                                                                lineNumber: 832,
                                                                 columnNumber: 25
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             " Active Screening Assessment"
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 784,
+                                                        lineNumber: 831,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
@@ -1887,7 +1936,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: screeningTest.title
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 787,
+                                                        lineNumber: 834,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1898,13 +1947,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 790,
+                                                        lineNumber: 837,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 783,
+                                                lineNumber: 830,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1917,13 +1966,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 794,
+                                                lineNumber: 841,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 782,
+                                        lineNumber: 829,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1936,7 +1985,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Passing Cutoff:"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 801,
+                                                        lineNumber: 848,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     ' ',
@@ -1948,13 +1997,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 802,
+                                                        lineNumber: 849,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 800,
+                                                lineNumber: 847,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1964,7 +2013,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Author Role:"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 807,
+                                                        lineNumber: 854,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     ' ',
@@ -1973,19 +2022,19 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: screeningTest.createdByRole
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 808,
+                                                        lineNumber: 855,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 806,
+                                                lineNumber: 853,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 799,
+                                        lineNumber: 846,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     role === 'student' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1995,7 +2044,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             children: "Register for this drive first to unlock and attempt the screening test."
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 817,
+                                            lineNumber: 864,
                                             columnNumber: 25
                                         }, ("TURBOPACK compile-time value", void 0)) : currentStudentApp.status === 'Removed by TPO' ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                             className: "p-3.5 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-sm text-rose-800 dark:text-rose-200",
@@ -2006,7 +2055,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 821,
+                                            lineNumber: 868,
                                             columnNumber: 25
                                         }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                             onClick: ()=>onOpenTestRunner(screeningTest.id, drive.id),
@@ -2014,12 +2063,12 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                             children: currentStudentApp.screeningScore !== undefined ? `Retake Screening Test (Last Score: ${currentStudentApp.screeningScore}%)` : 'Start Screening Test'
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                            lineNumber: 825,
+                                            lineNumber: 872,
                                             columnNumber: 25
                                         }, ("TURBOPACK compile-time value", void 0))
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 815,
+                                        lineNumber: 862,
                                         columnNumber: 21
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     (role === 'company' || role === 'admin') && onToggleTestAnswerVisibility && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2030,7 +2079,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 children: "Anti-Leak Answer Controls:"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 840,
+                                                lineNumber: 887,
                                                 columnNumber: 23
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2043,7 +2092,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 843,
+                                                lineNumber: 890,
                                                 columnNumber: 23
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2057,13 +2106,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 854,
+                                                lineNumber: 901,
                                                 columnNumber: 23
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 839,
+                                        lineNumber: 886,
                                         columnNumber: 21
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     role === 'company' || role === 'admin' || role === 'manager' && screeningTest.answersVisibleToStaff ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2074,7 +2123,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 children: "MCQ Question Bank & Answer Key"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 873,
+                                                lineNumber: 920,
                                                 columnNumber: 23
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             screeningTest.questions.map((q, i)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2093,7 +2142,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 882,
+                                                                    lineNumber: 929,
                                                                     columnNumber: 29
                                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2104,13 +2153,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 885,
+                                                                    lineNumber: 932,
                                                                     columnNumber: 29
                                                                 }, ("TURBOPACK compile-time value", void 0))
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 881,
+                                                            lineNumber: 928,
                                                             columnNumber: 27
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$QuestionPrompt$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["QuestionPrompt"], {
@@ -2118,7 +2167,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                             className: "text-sm font-medium text-slate-900 dark:text-white"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 889,
+                                                            lineNumber: 936,
                                                             columnNumber: 27
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2136,7 +2185,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                             ]
                                                                         }, void 0, true, {
                                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                            lineNumber: 905,
+                                                                            lineNumber: 952,
                                                                             columnNumber: 35
                                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2144,26 +2193,26 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                             children: opt
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                            lineNumber: 908,
+                                                                            lineNumber: 955,
                                                                             columnNumber: 35
                                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                                         isCorrect && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$check$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__CheckCircle2$3e$__["CheckCircle2"], {
                                                                             className: "w-3.5 h-3.5 text-emerald-600 dark:text-[#34D562] shrink-0"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                            lineNumber: 910,
+                                                                            lineNumber: 957,
                                                                             columnNumber: 37
                                                                         }, ("TURBOPACK compile-time value", void 0))
                                                                     ]
                                                                 }, optIdx, true, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 897,
+                                                                    lineNumber: 944,
                                                                     columnNumber: 33
                                                                 }, ("TURBOPACK compile-time value", void 0));
                                                             })
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 893,
+                                                            lineNumber: 940,
                                                             columnNumber: 27
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         q.explanation && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2174,7 +2223,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                                     children: "Explanation:"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                                    lineNumber: 918,
+                                                                    lineNumber: 965,
                                                                     columnNumber: 31
                                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                                 ' ',
@@ -2182,19 +2231,19 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                            lineNumber: 917,
+                                                            lineNumber: 964,
                                                             columnNumber: 29
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, q.id, true, {
                                                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                    lineNumber: 877,
+                                                    lineNumber: 924,
                                                     columnNumber: 25
                                                 }, ("TURBOPACK compile-time value", void 0)))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 872,
+                                        lineNumber: 919,
                                         columnNumber: 21
                                     }, ("TURBOPACK compile-time value", void 0)) : role === 'manager' || role === 'tpo' ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                         className: "p-4 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2.5",
@@ -2203,7 +2252,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 className: "w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 927,
+                                                lineNumber: 974,
                                                 columnNumber: 23
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2212,26 +2261,26 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                         children: "Anti-Leak Protection Active:"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                        lineNumber: 929,
+                                                        lineNumber: 976,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     " Question paper and answer keys are hidden from Head of Institute, Operation Manager, and TPO unless explicitly unlocked by Admin or the Recruiter."
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 928,
+                                                lineNumber: 975,
                                                 columnNumber: 23
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 926,
+                                        lineNumber: 973,
                                         columnNumber: 21
                                     }, ("TURBOPACK compile-time value", void 0)) : null
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                lineNumber: 781,
+                                lineNumber: 828,
                                 columnNumber: 17
                             }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                 className: "border border-dashed border-slate-300 dark:border-[#2D364C] rounded-xl p-10 text-center space-y-3 bg-slate-50 dark:bg-[#131722]",
@@ -2240,7 +2289,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                         className: "w-9 h-9 text-slate-400 mx-auto"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 936,
+                                        lineNumber: 983,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2250,7 +2299,7 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 children: "No Screening Test Configured"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 938,
+                                                lineNumber: 985,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2258,13 +2307,13 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                                 children: "Companies can create a screening test directly, or a GoG Manager (AD / HoI / OM) can author one on behalf of the company."
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                                lineNumber: 941,
+                                                lineNumber: 988,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 937,
+                                        lineNumber: 984,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     (role === 'company' || role === 'manager' || role === 'admin') && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2276,35 +2325,35 @@ const DriveDetailDrawer = ({ drive, role, roleSubRole, applications, screeningTe
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                        lineNumber: 947,
+                                        lineNumber: 994,
                                         columnNumber: 21
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                                lineNumber: 935,
+                                lineNumber: 982,
                                 columnNumber: 17
                             }, ("TURBOPACK compile-time value", void 0))
                         }, void 0, false, {
                             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                            lineNumber: 779,
+                            lineNumber: 826,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0))
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-                    lineNumber: 368,
+                    lineNumber: 398,
                     columnNumber: 9
                 }, ("TURBOPACK compile-time value", void 0))
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-            lineNumber: 165,
+            lineNumber: 179,
             columnNumber: 7
         }, ("TURBOPACK compile-time value", void 0))
     }, void 0, false, {
         fileName: "[project]/src/components/DriveDetailDrawer.tsx",
-        lineNumber: 164,
+        lineNumber: 178,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };

@@ -28,6 +28,7 @@ import type {
 } from '../types/portal';
 import {
   canViewCompanyPoC,
+  canViewFullCorporateDetails,
   formatDateShort,
   getDisplayCompanyName,
   isCompanyNameVisible,
@@ -59,6 +60,7 @@ interface DriveDetailDrawerProps {
   ) => void;
   onSetMaskLevel?: (driveId: string, level: MaskLevel) => void;
   onRequestUnmask?: (driveId: string, reason: string) => void;
+  canRequestUnmask?: boolean;
   onUpdateBadge: (driveId: string, badge: VerificationBadge, notes: string) => void;
   onToggleVerificationCheck: (
     driveId: string,
@@ -70,6 +72,7 @@ interface DriveDetailDrawerProps {
     category: RemovalReasonCategory,
     reason: string
   ) => void;
+  onShortlistStudent?: (applicationId: string) => void;
   onOpenTestRunner: (testId: string, driveId: string) => void;
   onOpenTestBuilder: (driveId: string) => void;
 }
@@ -89,10 +92,12 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
   onToggleTestAnswerVisibility,
   onSetMaskLevel,
   onRequestUnmask,
+  canRequestUnmask,
   onUpdateBadge,
   onToggleVerificationCheck,
   onRegisterStudent,
   onRemoveStudentByTpo,
+  onShortlistStudent,
   onOpenTestRunner,
   onOpenTestBuilder,
 }) => {
@@ -106,10 +111,13 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
   const [unmaskReason, setUnmaskReason] = useState('');
 
   const visibility = isCompanyNameVisible(drive, role, applications, currentStudentId, roleSubRole);
+  const fullCorpDetailsVisible = canViewFullCorporateDetails(drive, role, roleSubRole);
   const displayCompanyName = getDisplayCompanyName(drive, role, applications, currentStudentId, roleSubRole);
   const pocAllowed = canViewCompanyPoC(role);
 
-  const driveApps = applications.filter((a) => a.driveId === drive.id);
+  const driveApps = applications.filter(
+    (a) => a.driveId === drive.id && (role !== 'tpo' || a.collegeName === tpoProfile.collegeName)
+  );
   const currentStudentApp = driveApps.find((a) => a.studentId === currentStudentId);
 
   const verificationItems: {
@@ -120,12 +128,16 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
     {
       key: 'cinVerified',
       label: 'Corporate Identification Number (CIN)',
-      value: drive.verification.cin,
+      value: fullCorpDetailsVisible
+        ? drive.verification.cin
+        : 'Confidential (Requires Level 3 Admin Share)',
     },
     {
       key: 'gstVerified',
       label: 'GSTIN Registration',
-      value: drive.verification.gst,
+      value: fullCorpDetailsVisible
+        ? drive.verification.gst
+        : 'Confidential (Requires Level 3 Admin Share)',
     },
     {
       key: 'employeeCountVerified',
@@ -135,7 +147,9 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
     {
       key: 'hrDomainVerified',
       label: 'HR Mail (Official Company Domain)',
-      value: visibility.visible ? drive.verification.hrEmail : 'Confidential until reveal',
+      value: fullCorpDetailsVisible
+        ? drive.verification.hrEmail
+        : 'Confidential (Requires Level 3 Admin Share)',
     },
     {
       key: 'establishmentVerified',
@@ -145,7 +159,7 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
     {
       key: 'officeLocationVerified',
       label: 'Real Office Location',
-      value: visibility.visible
+      value: fullCorpDetailsVisible
         ? drive.verification.realOfficeLocation
         : `${drive.company.hqCity} (Full address confidential)`,
     },
@@ -278,16 +292,32 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
                 ))}
               </div>
             )}
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-              <strong>Confidentiality Guide:</strong> Level 0 = Masked (only CTC/hiring details visible) · Level 1 = TPO Visible · Level 2 = Revealed on Student Registration · Level 3 = Full Details (PoC remains Admin-only).
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300 pt-1">
+              <strong className="text-slate-900 dark:text-white mr-1">Confidentiality Guide:</strong>
+              <span className="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium">
+                Level 0 = Masked
+              </span>
+              <span className="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-200 font-medium">
+                Level 1 = TPO Visible
+              </span>
+              <span className="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-900 dark:text-indigo-200 font-medium">
+                Level 2 = Post-Reg Student
+              </span>
+              <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 font-medium">
+                Level 3 = Full Details to TPO/HoI (PoC Admin-only)
+              </span>
             </div>
           </div>
         )}
 
-        {role === 'manager' && onRequestUnmask && !drive.isDisplayedToTpo && (
+        {(role === 'tpo' ||
+          (role === 'manager' && roleSubRole !== 'Operation Manager' && roleSubRole !== 'OM')) &&
+          (canRequestUnmask ?? true) &&
+          onRequestUnmask &&
+          !drive.isDisplayedToTpo && (
           <div className="px-6 py-3 bg-slate-100/80 dark:bg-[#10131A] border-b border-slate-200 dark:border-[#1E2430] flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-slate-700 dark:text-slate-300">
-              Drive is confidential from TPO. Request Admin to reveal it?
+              Drive is confidential from TPO. Raise an unmask request to Admin ({role === 'tpo' ? 'TPO' : 'Head of Institute'})?
             </span>
             <div className="flex items-center gap-2">
               <input
@@ -369,32 +399,34 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
           {activeTab === 'opening' && (
             <div className="space-y-6">
               {/* Company Overview */}
-              <section className="border border-slate-200 dark:border-[#262E40] rounded-xl p-5 bg-slate-50 dark:bg-[#131722]">
+              <section className="border border-indigo-200/80 dark:border-[#262E40] border-t-4 border-t-indigo-500 rounded-xl p-5 bg-white dark:bg-[#131722] shadow-xs">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-bold text-amber-700 dark:text-[#E5C158] uppercase tracking-wider flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-amber-600 dark:text-[#D4AF37]" /> Company Profile
+                  <h3 className="text-xs font-bold text-indigo-700 dark:text-[#E5C158] uppercase tracking-wider flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-indigo-600 dark:text-[#D4AF37]" /> Company Profile
                   </h3>
-                  <span className="text-xs text-slate-500 dark:text-slate-300">{visibility.reason}</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold">
+                    {visibility.reason}
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-3 text-sm">
-                  <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-300">Company Name</div>
-                    <div className="font-semibold text-slate-900 dark:text-white mt-1 text-base">
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200/80 dark:border-[#2D364C]">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">Company Name</div>
+                    <div className="font-bold text-slate-950 dark:text-white mt-1 text-base">
                       {displayCompanyName}
                     </div>
                   </div>
-                  <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-300">Sector</div>
-                    <div className="font-medium text-slate-900 dark:text-white mt-1">{drive.company.sector}</div>
+                  <div className="p-3 rounded-lg bg-indigo-50/50 dark:bg-[#1A2030] border border-indigo-100 dark:border-[#2D364C]">
+                    <div className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Sector</div>
+                    <div className="font-semibold text-slate-900 dark:text-white mt-1">{drive.company.sector}</div>
                   </div>
-                  <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-300">HQ &amp; Size</div>
-                    <div className="font-medium text-slate-900 dark:text-white mt-1">
+                  <div className="p-3 rounded-lg bg-sky-50/60 dark:bg-[#1A2030] border border-sky-100 dark:border-[#2D364C]">
+                    <div className="text-xs font-semibold text-sky-700 dark:text-sky-300">HQ &amp; Size</div>
+                    <div className="font-semibold text-slate-900 dark:text-white mt-1">
                       {drive.company.hqCity} · {drive.company.companySize}
                     </div>
                   </div>
                 </div>
-                <p className="text-sm text-slate-600 dark:text-slate-200 mt-4 leading-relaxed border-t border-slate-200 dark:border-[#262E40] pt-4">
+                <p className="text-sm text-slate-700 dark:text-slate-200 mt-4 leading-relaxed border-t border-slate-200 dark:border-[#262E40] pt-4">
                   {visibility.visible
                     ? drive.company.about
                     : `Verified ${drive.company.sector} employer. Full legal name, website, and office street address remain confidential until Admin enables TPO visibility or student completes registration.`}
@@ -402,53 +434,53 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
               </section>
 
               {/* Compensation & Opening Specs */}
-              <section className="border border-slate-200 dark:border-[#262E40] rounded-xl p-5 bg-slate-50 dark:bg-[#131722]">
-                <h3 className="text-xs font-bold text-amber-700 dark:text-[#E5C158] uppercase tracking-wider mb-4">
+              <section className="border border-emerald-200/80 dark:border-[#262E40] border-t-4 border-t-emerald-500 rounded-xl p-5 bg-white dark:bg-[#131722] shadow-xs">
+                <h3 className="text-xs font-bold text-emerald-800 dark:text-[#E5C158] uppercase tracking-wider mb-4">
                   Compensation &amp; Role Specification
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="p-3.5 rounded-lg bg-white dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]">
-                    <div className="text-xs text-slate-500 dark:text-slate-300">Total CTC</div>
-                    <div className="font-mono text-lg font-bold text-amber-700 dark:bg-gradient-to-r dark:from-[#F9E29C] dark:via-[#D4AF37] dark:to-[#C5922C] dark:bg-clip-text dark:text-transparent tabular-nums mt-1">
+                  <div className="p-3.5 rounded-xl bg-amber-50/85 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30">
+                    <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">Total CTC</div>
+                    <div className="font-mono text-lg font-bold text-amber-900 dark:text-[#F9E29C] tabular-nums mt-1">
                       ₹{drive.opening.ctcTotalLpa} LPA
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-lg bg-white dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]">
-                    <div className="text-xs text-slate-500 dark:text-slate-300">Fixed Base</div>
-                    <div className="font-mono text-lg font-bold text-slate-900 dark:text-white tabular-nums mt-1">
+                  <div className="p-3.5 rounded-xl bg-emerald-50/85 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
+                    <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Fixed Base</div>
+                    <div className="font-mono text-lg font-bold text-emerald-950 dark:text-[#34D562] tabular-nums mt-1">
                       ₹{drive.opening.ctcBaseLpa} LPA
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-lg bg-white dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]">
-                    <div className="text-xs text-slate-500 dark:text-slate-300">Openings</div>
-                    <div className="font-mono text-lg font-bold text-slate-900 dark:text-white tabular-nums mt-1">
+                  <div className="p-3.5 rounded-xl bg-indigo-50/85 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30">
+                    <div className="text-xs font-semibold text-indigo-800 dark:text-indigo-300">Openings</div>
+                    <div className="font-mono text-lg font-bold text-indigo-950 dark:text-white tabular-nums mt-1">
                       {drive.opening.openPositions} Roles
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-lg bg-white dark:bg-[#1A2030] border border-slate-200 dark:border-[#2D364C]">
-                    <div className="text-xs text-slate-500 dark:text-slate-300">Work Mode</div>
-                    <div className="text-base font-semibold text-slate-900 dark:text-white mt-1">
+                  <div className="p-3.5 rounded-xl bg-sky-50/85 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30">
+                    <div className="text-xs font-semibold text-sky-800 dark:text-sky-300">Work Mode</div>
+                    <div className="text-base font-bold text-sky-950 dark:text-white mt-1">
                       {drive.opening.workMode}
                     </div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-5 pt-5 border-t border-slate-200 dark:border-[#262E40] text-sm">
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-300 text-xs block">Min CGPA</span>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white text-base mt-0.5 block">
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200/80 dark:border-[#2D364C]">
+                    <span className="text-slate-600 dark:text-slate-300 font-semibold text-xs block">Min CGPA</span>
+                    <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300 text-base mt-0.5 block">
                       {drive.opening.minCgpa.toFixed(1)}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-300 text-xs block">Max Active Backlogs</span>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white text-base mt-0.5 block">
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200/80 dark:border-[#2D364C]">
+                    <span className="text-slate-600 dark:text-slate-300 font-semibold text-xs block">Max Active Backlogs</span>
+                    <span className="font-mono font-bold text-rose-700 dark:text-rose-300 text-base mt-0.5 block">
                       {drive.opening.maxBacklogs}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-300 text-xs block">Registration Deadline</span>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white text-base mt-0.5 block">
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#1A2030] border border-slate-200/80 dark:border-[#2D364C]">
+                    <span className="text-slate-600 dark:text-slate-300 font-semibold text-xs block">Registration Deadline</span>
+                    <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 text-base mt-0.5 block">
                       {formatDateShort(drive.opening.registrationDeadline)}
                     </span>
                   </div>
@@ -456,12 +488,12 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
 
                 <div className="mt-5 pt-5 border-t border-slate-200 dark:border-[#262E40] space-y-4">
                   <div>
-                    <span className="text-xs text-slate-500 dark:text-slate-300 block mb-2">Allowed Branches</span>
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-2">Allowed Branches</span>
                     <div className="flex flex-wrap gap-2">
                       {drive.opening.allowedBranches.map((b) => (
                         <span
                           key={b}
-                          className="px-2.5 py-1 text-xs font-mono font-semibold bg-white dark:bg-[#1A2030] text-slate-800 dark:text-white rounded border border-slate-200 dark:border-[#2D364C]"
+                          className="px-2.5 py-1 text-xs font-mono font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-200 rounded-lg border border-indigo-200 dark:border-indigo-500/30"
                         >
                           {b}
                         </span>
@@ -691,9 +723,24 @@ export const DriveDetailDrawer: React.FC<DriveDetailDrawerProps> = ({
                         <div className="flex items-center gap-2">
                           {app.screeningScore !== undefined && (
                             <span className="font-mono text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-[#1A2030] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#2D364C]">
-                              Score: {app.screeningScore}%
+                              {role === 'admin' || role === 'company' || screeningTest?.scoresPublished
+                                ? `Score: ${app.screeningScore}%`
+                                : 'Score Pending Release'}
                             </span>
                           )}
+                          {(role === 'company' || role === 'admin') &&
+                            onShortlistStudent &&
+                            app.status !== 'Shortlisted' &&
+                            app.status !== 'Offered' &&
+                            app.status !== 'Removed by TPO' && (
+                              <button
+                                type="button"
+                                onClick={() => onShortlistStudent(app.id)}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                              >
+                                Shortlist &amp; Notify
+                              </button>
+                            )}
                           <ApplicationStatusPill status={app.status} />
                         </div>
                       </div>

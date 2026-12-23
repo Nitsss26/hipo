@@ -42,7 +42,7 @@ const REMOVAL_CATEGORIES = [
     'Eligibility Mismatch',
     'Student Withdrew'
 ];
-const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, onVerifyDriveForStudents, onRemoveStudent, onEditTpoProfile, onSelectStudent })=>{
+const TpoDashboardView = ({ tpoProfile, drives, applications, screeningTests = [], onInspectDrive, onVerifyDriveForStudents, onRemoveStudent, onEditTpoProfile, onSelectStudent })=>{
     _s();
     const [removingId, setRemovingId] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [reasonCategory, setReasonCategory] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('Already Placed (Dream Offer)');
@@ -74,7 +74,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                         className: "h-8 w-auto"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 102,
+                                        lineNumber: 104,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -82,7 +82,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                         children: "×"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 103,
+                                        lineNumber: 105,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CollegeLogoBadge"], {
@@ -92,13 +92,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                         className: "w-11 h-11"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 104,
+                                        lineNumber: 106,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 101,
+                                lineNumber: 103,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -111,7 +111,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: tpoProfile.tpoName
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 113,
+                                                lineNumber: 115,
                                                 columnNumber: 15
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -119,13 +119,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Verified TPO"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 114,
+                                                lineNumber: 116,
                                                 columnNumber: 15
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 112,
+                                        lineNumber: 114,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -140,19 +140,19 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 118,
+                                        lineNumber: 120,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 111,
+                                lineNumber: 113,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 100,
+                        lineNumber: 102,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -161,13 +161,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                         children: "Edit TPO & College Logo"
                     }, void 0, false, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 123,
+                        lineNumber: 125,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 99,
+                lineNumber: 101,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -181,7 +181,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: "Companies Applied"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 134,
+                                lineNumber: 136,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -197,13 +197,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 136,
+                                        lineNumber: 138,
                                         columnNumber: 37
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 135,
+                                lineNumber: 137,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -211,13 +211,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: "Drives with college participation"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 138,
+                                lineNumber: 140,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 133,
+                        lineNumber: 135,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -228,7 +228,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: "Companies Not Applied"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 141,
+                                lineNumber: 143,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -236,7 +236,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: notAppliedCompaniesCount
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 142,
+                                lineNumber: 144,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -244,13 +244,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: "Pending student nominations"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 145,
+                                lineNumber: 147,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 140,
+                        lineNumber: 142,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -261,7 +261,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: "Internship / PPO Pipeline"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 150,
+                                lineNumber: 152,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -269,7 +269,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: internshipPlacedCount
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 151,
+                                lineNumber: 153,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -277,13 +277,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: "Students shortlisted / offered"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 154,
+                                lineNumber: 156,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 149,
+                        lineNumber: 151,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -294,7 +294,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: "Full-Time Placements"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 157,
+                                lineNumber: 159,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -302,7 +302,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: fullTimePlacedCount
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 158,
+                                lineNumber: 160,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -310,19 +310,19 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: "Confirmed full-time offers"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 161,
+                                lineNumber: 163,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 156,
+                        lineNumber: 158,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 132,
+                lineNumber: 134,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -338,7 +338,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                         children: "Listed Companies & Participation Status"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 169,
+                                        lineNumber: 171,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -346,13 +346,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                         children: "Masked companies remain confidential until Admin reveals them or a student registers."
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 172,
+                                        lineNumber: 174,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 168,
+                                lineNumber: 170,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -362,20 +362,20 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                         className: "w-3.5 h-3.5"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 177,
+                                        lineNumber: 179,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     " Controlled Visibility"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 176,
+                                lineNumber: 178,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 167,
+                        lineNumber: 169,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -392,7 +392,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Drive ID"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 185,
+                                                lineNumber: 187,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -400,7 +400,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Company (Masked / Revealed)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 186,
+                                                lineNumber: 188,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -408,7 +408,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Role & Type"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 187,
+                                                lineNumber: 189,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -416,7 +416,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "CTC"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 188,
+                                                lineNumber: 190,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -424,7 +424,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Verification"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 189,
+                                                lineNumber: 191,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -432,7 +432,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "College Status"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 190,
+                                                lineNumber: 192,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -440,18 +440,18 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Action"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 191,
+                                                lineNumber: 193,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 184,
+                                        lineNumber: 186,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0))
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 183,
+                                    lineNumber: 185,
                                     columnNumber: 13
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -470,7 +470,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                     children: d.opening.driveCode
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 207,
+                                                    lineNumber: 209,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -483,25 +483,25 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                                 children: displayName
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 212,
+                                                                lineNumber: 214,
                                                                 columnNumber: 25
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["MaskingStatusPill"], {
                                                                 masked: !vis.visible
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 213,
+                                                                lineNumber: 215,
                                                                 columnNumber: 25
                                                             }, ("TURBOPACK compile-time value", void 0))
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 211,
+                                                        lineNumber: 213,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 210,
+                                                    lineNumber: 212,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -518,13 +518,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                            lineNumber: 218,
+                                                            lineNumber: 220,
                                                             columnNumber: 23
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 216,
+                                                    lineNumber: 218,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -536,7 +536,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 220,
+                                                    lineNumber: 222,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -545,12 +545,12 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                         badge: d.verification.badge
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 224,
+                                                        lineNumber: 226,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 223,
+                                                    lineNumber: 225,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -564,19 +564,19 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 228,
+                                                        lineNumber: 230,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         className: "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/30",
                                                         children: "Not Applied"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 232,
+                                                        lineNumber: 234,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 226,
+                                                    lineNumber: 228,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -591,7 +591,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                             children: d.tpoApproved ? 'Released to Students' : 'Verify & Release'
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                            lineNumber: 239,
+                                                            lineNumber: 241,
                                                             columnNumber: 25
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -603,42 +603,42 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                             children: "Details"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                            lineNumber: 253,
+                                                            lineNumber: 255,
                                                             columnNumber: 23
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 237,
+                                                    lineNumber: 239,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, d.id, true, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 202,
+                                            lineNumber: 204,
                                             columnNumber: 19
                                         }, ("TURBOPACK compile-time value", void 0));
                                     })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 194,
+                                    lineNumber: 196,
                                     columnNumber: 13
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                            lineNumber: 182,
+                            lineNumber: 184,
                             columnNumber: 11
                         }, ("TURBOPACK compile-time value", void 0))
                     }, void 0, false, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 181,
+                        lineNumber: 183,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 166,
+                lineNumber: 168,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -652,7 +652,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 children: "Student Status & TPO Removal Control"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 274,
+                                lineNumber: 276,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -664,13 +664,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 277,
+                                lineNumber: 279,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 273,
+                        lineNumber: 275,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -687,7 +687,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Student"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 286,
+                                                lineNumber: 288,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -695,7 +695,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Company"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 287,
+                                                lineNumber: 289,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -703,7 +703,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Score"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 288,
+                                                lineNumber: 290,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -711,7 +711,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "Status"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 289,
+                                                lineNumber: 291,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -719,18 +719,18 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                 children: "TPO Control"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 290,
+                                                lineNumber: 292,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 285,
+                                        lineNumber: 287,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0))
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 284,
+                                    lineNumber: 286,
                                     columnNumber: 13
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -750,7 +750,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                             children: app.studentName
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                            lineNumber: 304,
+                                                            lineNumber: 306,
                                                             columnNumber: 23
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -762,13 +762,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                            lineNumber: 305,
+                                                            lineNumber: 307,
                                                             columnNumber: 23
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 303,
+                                                    lineNumber: 305,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -776,15 +776,29 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                     children: compName
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 309,
+                                                    lineNumber: 311,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
                                                     className: "py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300",
-                                                    children: app.screeningScore !== undefined ? `${app.screeningScore}%` : '—'
+                                                    children: (()=>{
+                                                        const driveTest = screeningTests.find((t)=>t.driveId === app.driveId);
+                                                        if (app.screeningScore === undefined) return '—';
+                                                        if (!driveTest?.scoresPublished) {
+                                                            return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                className: "px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-[11px] font-semibold text-amber-800 dark:text-amber-300",
+                                                                children: "Pending Release"
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/components/RoleDashboards.tsx",
+                                                                lineNumber: 318,
+                                                                columnNumber: 29
+                                                            }, ("TURBOPACK compile-time value", void 0));
+                                                        }
+                                                        return `${app.screeningScore}%`;
+                                                    })()
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 310,
+                                                    lineNumber: 312,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -794,7 +808,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                             status: app.status
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                            lineNumber: 314,
+                                                            lineNumber: 327,
                                                             columnNumber: 23
                                                         }, ("TURBOPACK compile-time value", void 0)),
                                                         app.removedByTpo && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -805,13 +819,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                            lineNumber: 316,
+                                                            lineNumber: 329,
                                                             columnNumber: 25
                                                         }, ("TURBOPACK compile-time value", void 0))
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 313,
+                                                    lineNumber: 326,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -822,7 +836,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                         children: "Removed"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 326,
+                                                        lineNumber: 339,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0)) : removingId === app.id ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                         className: "flex flex-col items-end gap-1.5",
@@ -839,12 +853,12 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                                                 children: c
                                                                             }, c, false, {
                                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                                lineNumber: 338,
+                                                                                lineNumber: 351,
                                                                                 columnNumber: 33
                                                                             }, ("TURBOPACK compile-time value", void 0)))
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                        lineNumber: 330,
+                                                                        lineNumber: 343,
                                                                         columnNumber: 29
                                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -854,13 +868,13 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                                         className: "bg-white dark:bg-[#090B10] text-slate-900 dark:text-white border border-slate-300 dark:border-[#262E3D] rounded-lg px-2.5 py-1.5 text-xs w-44"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                        lineNumber: 343,
+                                                                        lineNumber: 356,
                                                                         columnNumber: 29
                                                                     }, ("TURBOPACK compile-time value", void 0))
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 329,
+                                                                lineNumber: 342,
                                                                 columnNumber: 27
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -877,7 +891,7 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                                         children: "Confirm Removal"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                        lineNumber: 351,
+                                                                        lineNumber: 364,
                                                                         columnNumber: 29
                                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -889,19 +903,19 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                                         children: "Cancel"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                        lineNumber: 362,
+                                                                        lineNumber: 375,
                                                                         columnNumber: 29
                                                                     }, ("TURBOPACK compile-time value", void 0))
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 350,
+                                                                lineNumber: 363,
                                                                 columnNumber: 27
                                                             }, ("TURBOPACK compile-time value", void 0))
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 328,
+                                                        lineNumber: 341,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                         onClick: ()=>setRemovingId(app.id),
@@ -911,54 +925,54 @@ const TpoDashboardView = ({ tpoProfile, drives, applications, onInspectDrive, on
                                                                 className: "w-3.5 h-3.5"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 378,
+                                                                lineNumber: 391,
                                                                 columnNumber: 27
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             " Remove"
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 374,
+                                                        lineNumber: 387,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 321,
+                                                    lineNumber: 334,
                                                     columnNumber: 21
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, app.id, true, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 298,
+                                            lineNumber: 300,
                                             columnNumber: 19
                                         }, ("TURBOPACK compile-time value", void 0));
                                     })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 293,
+                                    lineNumber: 295,
                                     columnNumber: 13
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                            lineNumber: 283,
+                            lineNumber: 285,
                             columnNumber: 11
                         }, ("TURBOPACK compile-time value", void 0))
                     }, void 0, false, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 282,
+                        lineNumber: 284,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 272,
+                lineNumber: 274,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0))
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/RoleDashboards.tsx",
-        lineNumber: 97,
+        lineNumber: 99,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };
@@ -1050,7 +1064,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                         className: "w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 500,
+                                        lineNumber: 513,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                         className: "w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-center",
@@ -1058,12 +1072,12 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                             className: "w-6 h-6"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 507,
+                                            lineNumber: 520,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 506,
+                                        lineNumber: 519,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1076,7 +1090,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: profileForm.name
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 512,
+                                                        lineNumber: 525,
                                                         columnNumber: 17
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1086,20 +1100,20 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                                 className: "w-3 h-3"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 522,
+                                                                lineNumber: 535,
                                                                 columnNumber: 19
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             profileForm.backlogVerifiedByTpo ? `Backlogs Verified by TPO (${profileForm.backlogs})` : `Backlogs Pending TPO Check (${profileForm.backlogs})`
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 515,
+                                                        lineNumber: 528,
                                                         columnNumber: 17
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 511,
+                                                lineNumber: 524,
                                                 columnNumber: 15
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1110,7 +1124,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: profileForm.rollNo
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 529,
+                                                        lineNumber: 542,
                                                         columnNumber: 17
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     " ·",
@@ -1126,7 +1140,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: profileForm.cgpa
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 531,
+                                                        lineNumber: 544,
                                                         columnNumber: 17
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     ' ',
@@ -1137,19 +1151,19 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 528,
+                                                lineNumber: 541,
                                                 columnNumber: 15
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 510,
+                                        lineNumber: 523,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 498,
+                                lineNumber: 511,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1171,13 +1185,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 542,
+                                                        lineNumber: 555,
                                                         columnNumber: 17
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 540,
+                                                lineNumber: 553,
                                                 columnNumber: 15
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1189,18 +1203,18 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     }
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 547,
+                                                    lineNumber: 560,
                                                     columnNumber: 17
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 546,
+                                                lineNumber: 559,
                                                 columnNumber: 15
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 539,
+                                        lineNumber: 552,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1212,26 +1226,26 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 className: "w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 558,
+                                                lineNumber: 571,
                                                 columnNumber: 15
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             showProfileEditor ? 'Close Profile Editor' : 'Saved Profile & Documents'
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 553,
+                                        lineNumber: 566,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 538,
+                                lineNumber: 551,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 497,
+                        lineNumber: 510,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     profileSavedMsg && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1239,7 +1253,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                         children: profileSavedMsg
                     }, void 0, false, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 565,
+                        lineNumber: 578,
                         columnNumber: 11
                     }, ("TURBOPACK compile-time value", void 0)),
                     showProfileEditor && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -1251,7 +1265,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Fill once & save — automatically reused for every company drive registration."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 576,
+                                lineNumber: 589,
                                 columnNumber: 13
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1264,7 +1278,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 children: "Student Full Name *"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 581,
+                                                lineNumber: 594,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1277,13 +1291,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 className: "w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 584,
+                                                lineNumber: 597,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 580,
+                                        lineNumber: 593,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1293,7 +1307,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 children: "Father's Name *"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 592,
+                                                lineNumber: 605,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1306,13 +1320,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 className: "w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 595,
+                                                lineNumber: 608,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 591,
+                                        lineNumber: 604,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1322,7 +1336,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 children: "Current Semester *"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 603,
+                                                lineNumber: 616,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1333,37 +1347,6 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 onChange: (e)=>setProfileForm({
                                                         ...profileForm,
                                                         semester: Number(e.target.value)
-                                                    }),
-                                                className: "w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-mono"
-                                            }, void 0, false, {
-                                                fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 606,
-                                                columnNumber: 17
-                                            }, ("TURBOPACK compile-time value", void 0))
-                                        ]
-                                    }, void 0, true, {
-                                        fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 602,
-                                        columnNumber: 15
-                                    }, ("TURBOPACK compile-time value", void 0)),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        children: [
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
-                                                className: "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1",
-                                                children: "Current CGPA *"
-                                            }, void 0, false, {
-                                                fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 616,
-                                                columnNumber: 17
-                                            }, ("TURBOPACK compile-time value", void 0)),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
-                                                type: "number",
-                                                step: "0.01",
-                                                max: 10,
-                                                value: profileForm.cgpa,
-                                                onChange: (e)=>setProfileForm({
-                                                        ...profileForm,
-                                                        cgpa: Number(e.target.value)
                                                     }),
                                                 className: "w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-mono"
                                             }, void 0, false, {
@@ -1381,10 +1364,41 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                                 className: "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1",
-                                                children: "Active Backlogs?"
+                                                children: "Current CGPA *"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
                                                 lineNumber: 629,
+                                                columnNumber: 17
+                                            }, ("TURBOPACK compile-time value", void 0)),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
+                                                type: "number",
+                                                step: "0.01",
+                                                max: 10,
+                                                value: profileForm.cgpa,
+                                                onChange: (e)=>setProfileForm({
+                                                        ...profileForm,
+                                                        cgpa: Number(e.target.value)
+                                                    }),
+                                                className: "w-full bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-mono"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/RoleDashboards.tsx",
+                                                lineNumber: 632,
+                                                columnNumber: 17
+                                            }, ("TURBOPACK compile-time value", void 0))
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/RoleDashboards.tsx",
+                                        lineNumber: 628,
+                                        columnNumber: 15
+                                    }, ("TURBOPACK compile-time value", void 0)),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
+                                                className: "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1",
+                                                children: "Active Backlogs?"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/RoleDashboards.tsx",
+                                                lineNumber: 642,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -1402,7 +1416,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: "No Active Backlogs"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 644,
+                                                        lineNumber: 657,
                                                         columnNumber: 19
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1410,19 +1424,19 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: "Yes — Has Active Backlogs"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 645,
+                                                        lineNumber: 658,
                                                         columnNumber: 19
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 632,
+                                                lineNumber: 645,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 628,
+                                        lineNumber: 641,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1432,7 +1446,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 children: "If Yes, How Many? (TPO Verified)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 649,
+                                                lineNumber: 662,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1448,19 +1462,19 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 className: "w-full bg-slate-50 dark:bg-[#0B0F17] disabled:opacity-50 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-mono"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 652,
+                                                lineNumber: 665,
                                                 columnNumber: 17
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 648,
+                                        lineNumber: 661,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 579,
+                                lineNumber: 592,
                                 columnNumber: 13
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1492,20 +1506,20 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: doc.label
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 684,
+                                                        lineNumber: 697,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$upload$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Upload$3e$__["Upload"], {
                                                         className: "w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 685,
+                                                        lineNumber: 698,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 683,
+                                                lineNumber: 696,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1513,7 +1527,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 children: profileForm[doc.key] || 'Click to upload file...'
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 687,
+                                                lineNumber: 700,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1523,18 +1537,18 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 onChange: (e)=>handleDocUpload(doc.key, e.target.files?.[0])
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 690,
+                                                lineNumber: 703,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, doc.key, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 679,
+                                        lineNumber: 692,
                                         columnNumber: 17
                                     }, ("TURBOPACK compile-time value", void 0)))
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 670,
+                                lineNumber: 683,
                                 columnNumber: 13
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1547,31 +1561,31 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                             className: "w-3.5 h-3.5"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 705,
+                                            lineNumber: 718,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         " Save Profile & Documents"
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 701,
+                                    lineNumber: 714,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0))
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 700,
+                                lineNumber: 713,
                                 columnNumber: 13
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 572,
+                        lineNumber: 585,
                         columnNumber: 11
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 496,
+                lineNumber: 509,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             upcomingSchedule.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1587,14 +1601,14 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                         className: "w-4 h-4 text-amber-600 dark:text-amber-400"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 717,
+                                        lineNumber: 730,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     "Upcoming Proctored Assessments & Drive Schedule"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 716,
+                                lineNumber: 729,
                                 columnNumber: 13
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1604,20 +1618,20 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                         className: "w-3 h-3"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 721,
+                                        lineNumber: 734,
                                         columnNumber: 15
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     " Proctored Mode Active"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 720,
+                                lineNumber: 733,
                                 columnNumber: 13
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 715,
+                        lineNumber: 728,
                         columnNumber: 11
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1640,7 +1654,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 732,
+                                                        lineNumber: 745,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     test.isProctored && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1650,7 +1664,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                                 className: "w-3 h-3"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 745,
+                                                                lineNumber: 758,
                                                                 columnNumber: 25
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             " ",
@@ -1658,13 +1672,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 744,
+                                                        lineNumber: 757,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 731,
+                                                lineNumber: 744,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1672,7 +1686,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 children: test.title
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 749,
+                                                lineNumber: 762,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1686,13 +1700,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 752,
+                                                lineNumber: 765,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 730,
+                                        lineNumber: 743,
                                         columnNumber: 17
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     registered && drive ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1701,7 +1715,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                         children: "Start Proctored Test"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 758,
+                                        lineNumber: 771,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)) : drive ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         onClick: ()=>setConfirmDriveId(drive.id),
@@ -1709,24 +1723,24 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                         children: "Register to Unlock"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 765,
+                                        lineNumber: 778,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)) : null
                                 ]
                             }, test.id, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 726,
+                                lineNumber: 739,
                                 columnNumber: 15
                             }, ("TURBOPACK compile-time value", void 0)))
                     }, void 0, false, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 724,
+                        lineNumber: 737,
                         columnNumber: 11
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 714,
+                lineNumber: 727,
                 columnNumber: 9
             }, ("TURBOPACK compile-time value", void 0)),
             confirmDrive && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1744,7 +1758,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                             children: "Confirm Drive Registration"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 784,
+                                            lineNumber: 797,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1756,13 +1770,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 787,
+                                            lineNumber: 800,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 783,
+                                    lineNumber: 796,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1773,18 +1787,18 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                         className: "w-4 h-4"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 796,
+                                        lineNumber: 809,
                                         columnNumber: 17
                                     }, ("TURBOPACK compile-time value", void 0))
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 791,
+                                    lineNumber: 804,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                            lineNumber: 782,
+                            lineNumber: 795,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0)),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1800,7 +1814,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     children: "Student Name"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 802,
+                                                    lineNumber: 815,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1808,13 +1822,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     children: profileForm.name
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 803,
+                                                    lineNumber: 816,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 801,
+                                            lineNumber: 814,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1824,7 +1838,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     children: "Father's Name"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 806,
+                                                    lineNumber: 819,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1832,13 +1846,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     children: profileForm.fatherName
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 807,
+                                                    lineNumber: 820,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 805,
+                                            lineNumber: 818,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1848,7 +1862,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     children: "Semester & CGPA"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 810,
+                                                    lineNumber: 823,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1862,13 +1876,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 811,
+                                                    lineNumber: 824,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 809,
+                                            lineNumber: 822,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1878,7 +1892,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     children: "Active Backlogs"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 816,
+                                                    lineNumber: 829,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0)),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1890,19 +1904,19 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 817,
+                                                    lineNumber: 830,
                                                     columnNumber: 19
                                                 }, ("TURBOPACK compile-time value", void 0))
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 815,
+                                            lineNumber: 828,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 800,
+                                    lineNumber: 813,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1913,7 +1927,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                             children: "Attached Saved Documents:"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 824,
+                                            lineNumber: 837,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1928,18 +1942,18 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                     children: docName
                                                 }, docName, false, {
                                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                    lineNumber: 834,
+                                                    lineNumber: 847,
                                                     columnNumber: 23
                                                 }, ("TURBOPACK compile-time value", void 0)))
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 825,
+                                            lineNumber: 838,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 823,
+                                    lineNumber: 836,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1955,7 +1969,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                             children: "Edit Saved Profile"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 844,
+                                            lineNumber: 857,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1968,30 +1982,30 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                             children: "Confirm & Register"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 854,
+                                            lineNumber: 867,
                                             columnNumber: 17
                                         }, ("TURBOPACK compile-time value", void 0))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 843,
+                                    lineNumber: 856,
                                     columnNumber: 15
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                            lineNumber: 799,
+                            lineNumber: 812,
                             columnNumber: 13
                         }, ("TURBOPACK compile-time value", void 0))
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                    lineNumber: 781,
+                    lineNumber: 794,
                     columnNumber: 11
                 }, ("TURBOPACK compile-time value", void 0))
             }, void 0, false, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 780,
+                lineNumber: 793,
                 columnNumber: 9
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2005,7 +2019,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Eligible Drives"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 873,
+                                lineNumber: 886,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2013,7 +2027,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: eligibleCount
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 874,
+                                lineNumber: 887,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2021,13 +2035,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Matching your CGPA & branch"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 877,
+                                lineNumber: 890,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 872,
+                        lineNumber: 885,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2038,7 +2052,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Applied Drives"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 880,
+                                lineNumber: 893,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2046,7 +2060,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: myApps.length
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 881,
+                                lineNumber: 894,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2054,13 +2068,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Company identities unlocked"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 884,
+                                lineNumber: 897,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 879,
+                        lineNumber: 892,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2071,7 +2085,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Screening Passed"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 887,
+                                lineNumber: 900,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2079,7 +2093,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: passedTests
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 888,
+                                lineNumber: 901,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2087,13 +2101,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Assessments cleared"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 891,
+                                lineNumber: 904,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 886,
+                        lineNumber: 899,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2104,7 +2118,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Shortlists / Offers"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 894,
+                                lineNumber: 907,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2112,7 +2126,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: offersOrShortlists
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 895,
+                                lineNumber: 908,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2120,19 +2134,19 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Active interview pipelines"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 898,
+                                lineNumber: 911,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 893,
+                        lineNumber: 906,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 871,
+                lineNumber: 884,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2149,14 +2163,14 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                             className: "w-4 h-4 text-emerald-600 dark:text-[#34D562]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                                            lineNumber: 907,
+                                            lineNumber: 920,
                                             columnNumber: 15
                                         }, ("TURBOPACK compile-time value", void 0)),
                                         " My Applied Drives & Screening Tests"
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 906,
+                                    lineNumber: 919,
                                     columnNumber: 13
                                 }, ("TURBOPACK compile-time value", void 0)),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2164,18 +2178,18 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                     children: "Registered drives reveal the full company name and unlock their screening test."
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/RoleDashboards.tsx",
-                                    lineNumber: 909,
+                                    lineNumber: 922,
                                     columnNumber: 13
                                 }, ("TURBOPACK compile-time value", void 0))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/RoleDashboards.tsx",
-                            lineNumber: 905,
+                            lineNumber: 918,
                             columnNumber: 11
                         }, ("TURBOPACK compile-time value", void 0))
                     }, void 0, false, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 904,
+                        lineNumber: 917,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     myApps.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2183,7 +2197,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                         children: "You haven't registered for any drives yet. Register below to reveal company names."
                     }, void 0, false, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 916,
+                        lineNumber: 929,
                         columnNumber: 11
                     }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "divide-y divide-slate-200 dark:divide-[#1E2433]",
@@ -2208,7 +2222,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                                 children: drive.opening.driveCode
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 934,
+                                                                lineNumber: 947,
                                                                 columnNumber: 25
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
@@ -2216,20 +2230,20 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                                 children: drive.company.brandName
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 937,
+                                                                lineNumber: 950,
                                                                 columnNumber: 25
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["VerificationBadgePill"], {
                                                                 badge: drive.verification.badge
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 940,
+                                                                lineNumber: 953,
                                                                 columnNumber: 25
                                                             }, ("TURBOPACK compile-time value", void 0))
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 933,
+                                                        lineNumber: 946,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2247,14 +2261,48 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 944,
+                                                                lineNumber: 957,
                                                                 columnNumber: 25
                                                             }, ("TURBOPACK compile-time value", void 0))
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 942,
+                                                        lineNumber: 955,
                                                         columnNumber: 23
+                                                    }, ("TURBOPACK compile-time value", void 0)),
+                                                    app.status === 'Shortlisted' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                        className: "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs font-bold text-emerald-800 dark:text-emerald-300",
+                                                        children: [
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$check$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__CheckCircle2$3e$__["CheckCircle2"], {
+                                                                className: "w-3.5 h-3.5"
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/components/RoleDashboards.tsx",
+                                                                lineNumber: 963,
+                                                                columnNumber: 27
+                                                            }, ("TURBOPACK compile-time value", void 0)),
+                                                            "You are Shortlisted! Shortlist shared with your College TPO."
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "[project]/src/components/RoleDashboards.tsx",
+                                                        lineNumber: 962,
+                                                        columnNumber: 25
+                                                    }, ("TURBOPACK compile-time value", void 0)),
+                                                    app.status === 'Offered' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                        className: "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/30 text-xs font-bold text-amber-900 dark:text-amber-300",
+                                                        children: [
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$award$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Award$3e$__["Award"], {
+                                                                className: "w-3.5 h-3.5"
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/components/RoleDashboards.tsx",
+                                                                lineNumber: 969,
+                                                                columnNumber: 27
+                                                            }, ("TURBOPACK compile-time value", void 0)),
+                                                            "Congratulations! Offer Extended by Company."
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "[project]/src/components/RoleDashboards.tsx",
+                                                        lineNumber: 968,
+                                                        columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     app.removedByTpo && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                                         className: "text-xs text-rose-600 dark:text-rose-300",
@@ -2269,13 +2317,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 949,
+                                                        lineNumber: 974,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 932,
+                                                lineNumber: 945,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2283,21 +2331,17 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                 children: [
                                                     app.screeningScore !== undefined && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         className: "font-mono text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-[#141821] border border-slate-200 dark:border-[#262E3D] text-slate-800 dark:text-slate-200",
-                                                        children: [
-                                                            "Score: ",
-                                                            app.screeningScore,
-                                                            "%"
-                                                        ]
-                                                    }, void 0, true, {
+                                                        children: test?.scoresPublished ? `Score: ${app.screeningScore}%` : 'Score Pending Release'
+                                                    }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 958,
+                                                        lineNumber: 983,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["ApplicationStatusPill"], {
                                                         status: app.status
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 962,
+                                                        lineNumber: 987,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     test && app.status !== 'Removed by TPO' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2308,14 +2352,14 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                                 className: "w-3.5 h-3.5"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 968,
+                                                                lineNumber: 993,
                                                                 columnNumber: 27
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             app.screeningScore !== undefined ? 'Retake Test' : 'Take Screening Test'
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 964,
+                                                        lineNumber: 989,
                                                         columnNumber: 25
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2324,44 +2368,44 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: "View Drive"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 972,
+                                                        lineNumber: 997,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 956,
+                                                lineNumber: 981,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 931,
+                                        lineNumber: 944,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$StudentRoadmap$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["StudentRoadmapStepper"], {
                                         status: app.status
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 980,
+                                        lineNumber: 1005,
                                         columnNumber: 19
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, app.id, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 927,
+                                lineNumber: 940,
                                 columnNumber: 17
                             }, ("TURBOPACK compile-time value", void 0));
                         })
                     }, void 0, false, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 920,
+                        lineNumber: 933,
                         columnNumber: 11
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 903,
+                lineNumber: 916,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0)),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2377,14 +2421,14 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                         className: "w-4 h-4 text-amber-600 dark:text-amber-400"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 992,
+                                        lineNumber: 1017,
                                         columnNumber: 13
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     " Available Placement Openings"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 991,
+                                lineNumber: 1016,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0)),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2392,13 +2436,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                 children: "Company names are revealed upon registration."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 994,
+                                lineNumber: 1019,
                                 columnNumber: 11
                             }, ("TURBOPACK compile-time value", void 0))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 990,
+                        lineNumber: 1015,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2421,27 +2465,27 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                                 className: "w-3.5 h-3.5"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                                lineNumber: 1014,
+                                                                lineNumber: 1039,
                                                                 columnNumber: 23
                                                             }, ("TURBOPACK compile-time value", void 0)),
                                                             " Partner Confidential"
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1013,
+                                                        lineNumber: 1038,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Badges$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["VerificationBadgePill"], {
                                                         badge: drive.verification.badge
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1016,
+                                                        lineNumber: 1041,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 1012,
+                                                lineNumber: 1037,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2451,7 +2495,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: drive.opening.driveCode
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1019,
+                                                        lineNumber: 1044,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
@@ -2459,7 +2503,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: drive.maskedAlias
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1020,
+                                                        lineNumber: 1045,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2467,13 +2511,13 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: drive.opening.roleTitle
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1023,
+                                                        lineNumber: 1048,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 1018,
+                                                lineNumber: 1043,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2488,7 +2532,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1026,
+                                                        lineNumber: 1051,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2498,7 +2542,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1029,
+                                                        lineNumber: 1054,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2508,7 +2552,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1030,
+                                                        lineNumber: 1055,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2518,19 +2562,19 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1031,
+                                                        lineNumber: 1056,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 1025,
+                                                lineNumber: 1050,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 1011,
+                                        lineNumber: 1036,
                                         columnNumber: 17
                                     }, ("TURBOPACK compile-time value", void 0)),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2543,21 +2587,21 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         className: "w-3.5 h-3.5"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1038,
+                                                        lineNumber: 1063,
                                                         columnNumber: 23
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     " Eligible"
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 1037,
+                                                lineNumber: 1062,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 className: "text-xs text-amber-700 dark:text-amber-300",
                                                 children: "Check Eligibility Criteria"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 1041,
+                                                lineNumber: 1066,
                                                 columnNumber: 21
                                             }, ("TURBOPACK compile-time value", void 0)),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2569,7 +2613,7 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: "Details"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1044,
+                                                        lineNumber: 1069,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0)),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2578,43 +2622,43 @@ const StudentDashboardView = ({ student, drives, applications, screeningTests, o
                                                         children: "Register & Reveal"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                        lineNumber: 1050,
+                                                        lineNumber: 1075,
                                                         columnNumber: 21
                                                     }, ("TURBOPACK compile-time value", void 0))
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                                lineNumber: 1043,
+                                                lineNumber: 1068,
                                                 columnNumber: 19
                                             }, ("TURBOPACK compile-time value", void 0))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                                        lineNumber: 1035,
+                                        lineNumber: 1060,
                                         columnNumber: 17
                                     }, ("TURBOPACK compile-time value", void 0))
                                 ]
                             }, drive.id, true, {
                                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                                lineNumber: 1007,
+                                lineNumber: 1032,
                                 columnNumber: 15
                             }, ("TURBOPACK compile-time value", void 0));
                         })
                     }, void 0, false, {
                         fileName: "[project]/src/components/RoleDashboards.tsx",
-                        lineNumber: 999,
+                        lineNumber: 1024,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RoleDashboards.tsx",
-                lineNumber: 989,
+                lineNumber: 1014,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0))
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/RoleDashboards.tsx",
-        lineNumber: 494,
+        lineNumber: 507,
         columnNumber: 5
     }, ("TURBOPACK compile-time value", void 0));
 };
