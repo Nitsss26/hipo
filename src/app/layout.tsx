@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono } from 'next/font/google';
-import localFont from 'next/font/local';
+import { JetBrains_Mono, Poppins } from 'next/font/google';
 import './globals.css';
 
-const heritageSerif = localFont({
-  src: './fonts/Storystone.ttf',
-  variable: '--font-heritage',
-  display: 'swap',
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-poppins',
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -33,7 +32,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${heritageSerif.variable} ${jetbrainsMono.variable}`}
+      className={`${poppins.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body
