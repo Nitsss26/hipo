@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { Bodoni_Moda, JetBrains_Mono } from 'next/font/google';
+import { JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const heritageSerif = Bodoni_Moda({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+const heritageSerif = localFont({
+  src: './fonts/Storystone.ttf',
   variable: '--font-heritage',
+  display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -18,6 +19,10 @@ export const metadata: Metadata = {
   title: 'HIPO — powered by Geeks of Gurukul | Campus Internships & Placements',
   description:
     'Controlled campus internship & placement management portal powered by Geeks of Gurukul.',
+  icons: {
+    icon: '/favicon.ico',
+    shortcut: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({

@@ -180,30 +180,41 @@ export const LandingLoginPage: React.FC<LandingLoginPageProps> = ({
             </div>
           </div>
 
-          {/* Partnered Campuses Logo Strip */}
-          <div className="pt-3 space-y-2.5">
+          {/* Partnered Campuses Infinite Left-to-Right Marquee (Login Page Only) */}
+          <div className="pt-3 space-y-2.5 overflow-hidden">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Partnered Universities &amp; Institutes
             </div>
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
-              {[
-                { name: 'Acropolis', src: '/colleges/acropolis.png' },
-                { name: 'CDGI', src: '/colleges/cdgi.jpg' },
-                { name: 'SVVV', src: '/colleges/svvv.png' },
-                { name: 'MGI', src: '/colleges/mgi.png' },
-                { name: 'SGSU', src: '/colleges/sgsu.png' },
-                { name: 'Oriental', src: '/colleges/oriental.png' },
-                { name: 'SAGE', src: '/colleges/sage-indore.png' },
-                { name: 'Bansal', src: '/colleges/bgi.png' },
-              ].map((c) => (
-                <div
-                  key={c.name}
-                  title={c.name}
-                  className="h-12 rounded-xl bg-white border border-slate-200/80 dark:border-slate-800 p-1.5 flex items-center justify-center shadow-2xs"
-                >
-                  <img src={c.src} alt={c.name} className="max-h-full max-w-full object-contain" />
-                </div>
-              ))}
+            <div className="relative overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+              <div className="animate-marquee-ltr gap-3">
+                {[...Array(2)].flatMap((_, dupIdx) =>
+                  [
+                    { name: 'Acropolis', src: '/colleges/acropolis.png' },
+                    { name: 'CDGI', src: '/colleges/cdgi.jpg' },
+                    { name: 'SVVV', src: '/colleges/svvv.png' },
+                    { name: 'MGI', src: '/colleges/mgi.png' },
+                    { name: 'SGSU', src: '/colleges/sgsu.png' },
+                    { name: 'Oriental University', src: '/colleges/oriental.png' },
+                    { name: 'SAGE University', src: '/colleges/sage-indore.png' },
+                    { name: 'Bansal Group', src: '/colleges/bgi.png' },
+                    { name: 'Centurion University', src: '/colleges/centurion.png' },
+                    { name: 'Barkatullah University (BU Bhopal)', src: '/colleges/bu-bhopal.png' },
+                    { name: 'Assam Don Bosco University', src: '/colleges/adbu.png' },
+                    { name: 'Millennium Group of Institutions', src: '/colleges/millennium.jpg' },
+                    { name: 'Truba Group of Institutes', src: '/colleges/truba.png' },
+                    { name: 'SAM Global University', src: '/colleges/sam-global.png' },
+                    { name: 'SIRT · SAGE Group', src: '/colleges/sirt-sage.png' },
+                  ].map((c) => (
+                    <div
+                      key={`${dupIdx}-${c.name}`}
+                      title={c.name}
+                      className="h-14 w-28 shrink-0 rounded-xl bg-white border border-slate-200/80 dark:border-slate-800 px-2.5 py-2 flex items-center justify-center shadow-2xs"
+                    >
+                      <img src={c.src} alt={c.name} className="max-h-full max-w-full object-contain" />
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </div>
         </div>

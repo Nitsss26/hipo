@@ -2,8 +2,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: var(--font-heritage), "Bodoni MT", Didot, Georgia, serif;
-  --font-display: var(--font-heritage), "Bodoni MT", Didot, Georgia, serif;
+  --font-sans: var(--font-heritage), Georgia, serif;
+  --font-display: var(--font-heritage), Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -60,6 +60,25 @@
 
 .animate-modal-in {
   animation: hipoFadeScale 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes hipoMarqueeLtr {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: hipoMarqueeLtr 34s linear infinite;
+}
+
+.animate-marquee-ltr:hover {
+  animation-play-state: paused;
 }
 
 ::-webkit-scrollbar {
